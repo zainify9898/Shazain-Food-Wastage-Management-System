@@ -1,0 +1,2077 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Shazain — Food Wastage Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy-950:#050d1a;
+        --navy-900:#081527;
+        --navy-850:#0a1a30;
+        --navy-800:#0d2138;
+        --emerald:#10b981;
+        --emerald-bright:#34d399;
+        --emerald-soft:rgba(16,185,129,.14);
+        --amber:#f5b544;
+        --amber-soft:rgba(245,181,68,.14);
+        --rose:#fb7185;
+        --rose-soft:rgba(251,113,133,.13);
+        --sky:#38bdf8;
+        --ink:#eaf3ee;
+        --ink-dim:#9db4ac;
+        --ink-faint:#6d857c;
+        --glass:rgba(255,255,255,.045);
+        --glass-strong:rgba(255,255,255,.07);
+        --line:rgba(148,210,189,.16);
+        --line-soft:rgba(255,255,255,.07);
+        --shadow:0 18px 40px rgba(2,8,18,.45);
+        --radius:18px;
+      }
+      *{box-sizing:border-box;}
+      html{scroll-behavior:smooth;}
+      html,body{overflow-x:hidden;overflow-x:clip;}
+      img,svg{max-width:100%;}
+      .grid-2>*,.grid-even>*,.map-layout>*,.stats>*{min-width:0;}
+      .map-scroll{border-radius:12px;}
+      .map-hint{display:none;}
+      body{
+        margin:0;
+        font-family:"Manrope",system-ui,sans-serif;
+        color:var(--ink);
+        background:
+          radial-gradient(900px 480px at 85% -120px, rgba(16,185,129,.16), transparent 60%),
+          radial-gradient(700px 420px at -120px 30%, rgba(56,189,248,.08), transparent 60%),
+          linear-gradient(180deg, var(--navy-900), var(--navy-950) 340px);
+        min-height:100vh;
+        -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem;}
+      button{font-family:inherit;cursor:pointer;}
+      :focus-visible{outline:2px solid var(--emerald-bright);outline-offset:2px;border-radius:6px;}
+      .wrap{max-width:1240px;margin:0 auto;padding:0 20px 64px;}
+
+      /* ---------- Intro overlay ---------- */
+      #intro{
+        position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        background:radial-gradient(700px 500px at 50% 38%, #0d2a24 0%, var(--navy-950) 68%);
+        transition:opacity .7s ease, visibility .7s;
+        text-align:center;padding:24px;
+      }
+      #intro.done{opacity:0;visibility:hidden;pointer-events:none;}
+      #intro .leaf-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+      #intro .leaf{position:absolute;bottom:-40px;color:var(--emerald);opacity:0;animation:leafFloat linear infinite;}
+      @keyframes leafFloat{
+        0%{transform:translateY(0) rotate(0deg);opacity:0;}
+        12%{opacity:.55;}
+        85%{opacity:.4;}
+        100%{transform:translateY(-105vh) rotate(300deg);opacity:0;}
+      }
+      .intro-logo{
+        width:104px;height:104px;border-radius:28px;display:grid;place-items:center;position:relative;z-index:2;
+        background:linear-gradient(145deg, rgba(52,211,153,.28), rgba(16,185,129,.08));
+        border:1px solid rgba(52,211,153,.45);
+        box-shadow:0 0 0 10px rgba(16,185,129,.06), 0 24px 50px rgba(0,0,0,.5);
+        animation:logoIn .9s cubic-bezier(.2,.9,.25,1.2) both;
+      }
+      @keyframes logoIn{from{transform:scale(.6) translateY(16px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+      .intro-logo svg{width:58px;height:58px;}
+      #intro h1{font-family:"Sora",sans-serif;font-size:clamp(26px,5vw,40px);margin:26px 0 8px;letter-spacing:-.02em;animation:riseIn .8s .15s ease both;position:relative;z-index:2;}
+      #intro p{color:var(--ink-dim);margin:0 0 30px;font-size:15px;animation:riseIn .8s .3s ease both;position:relative;z-index:2;}
+      @keyframes riseIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+      #enterBtn{
+        position:relative;z-index:2;background:var(--emerald);color:#04160e;border:0;border-radius:999px;
+        padding:12px 30px;font-weight:800;font-size:15px;box-shadow:0 12px 30px rgba(16,185,129,.35);
+        animation:riseIn .8s .45s ease both;transition:transform .2s ease, background .2s;
+      }
+      #enterBtn:hover{background:var(--emerald-bright);transform:translateY(-2px);}
+      .intro-bar{width:180px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:26px;overflow:hidden;position:relative;z-index:2;}
+      .intro-bar i{display:block;height:100%;width:0;background:var(--emerald-bright);border-radius:99px;animation:loadBar 2.4s ease forwards;}
+      @keyframes loadBar{to{width:100%;}}
+
+      /* ---------- Header ---------- */
+      header.top{padding:30px 0 6px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;}
+      .brand{display:flex;gap:14px;align-items:center;}
+      .brand-mark{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;
+        background:linear-gradient(145deg, rgba(52,211,153,.3), rgba(16,185,129,.08));border:1px solid rgba(52,211,153,.4);}
+      .brand-mark svg{width:30px;height:30px;}
+      .brand h1{font-family:"Sora",sans-serif;font-size:clamp(21px,3.4vw,29px);margin:0;letter-spacing:-.02em;line-height:1.15;}
+      .brand p{margin:3px 0 0;color:var(--ink-dim);font-size:13.5px;line-height:1.5;max-width:640px;}
+      .date-chip{
+        display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);
+        border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--ink-dim);
+        backdrop-filter:blur(10px);
+      }
+      .date-chip b{color:var(--ink);}
+      .live-dot{width:8px;height:8px;border-radius:50%;background:var(--emerald-bright);box-shadow:0 0 0 0 rgba(52,211,153,.5);animation:pulseDot 2.2s infinite;}
+      @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45);}70%{box-shadow:0 0 0 9px rgba(52,211,153,0);}100%{box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+
+      /* ---------- Stat cards ---------- */
+      .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0 8px;}
+      .stat{
+        background:var(--glass);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px 18px 16px;
+        backdrop-filter:blur(12px);box-shadow:var(--shadow);position:relative;overflow:hidden;
+        opacity:0;transform:translateY(16px);animation:cardIn .6s ease forwards;
+      }
+      .stat:nth-child(2){animation-delay:.07s}.stat:nth-child(3){animation-delay:.14s}
+      .stat:nth-child(4){animation-delay:.21s}.stat:nth-child(5){animation-delay:.28s}
+      @keyframes cardIn{to{opacity:1;transform:translateY(0);}}
+      .stat::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--emerald),transparent 75%);}
+      .stat .s-icon{width:38px;height:38px;border-radius:11px;background:var(--emerald-soft);display:grid;place-items:center;margin-bottom:12px;}
+      .stat .s-icon svg{width:21px;height:21px;}
+      .stat .s-num{font-family:"Sora",sans-serif;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+      .stat .s-num small{font-size:14px;color:var(--ink-dim);font-weight:600;margin-left:4px;}
+      .stat .s-label{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink);}
+      .stat .s-sub{font-size:12px;color:var(--ink-faint);margin-top:2px;}
+      .stat.bump{animation:cardIn .6s ease forwards, bump .5s ease;}
+      @keyframes bump{30%{transform:scale(1.035);border-color:rgba(52,211,153,.55);}}
+
+      /* ---------- Panels & sections ---------- */
+      section{margin-top:34px;}
+      .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+      .sec-head h2{font-family:"Sora",sans-serif;font-size:20px;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;}
+      .sec-head h2 .tick{width:9px;height:9px;border-radius:3px;background:var(--emerald);flex:none;}
+      .sec-head p{margin:0;color:var(--ink-faint);font-size:13px;}
+      .panel{
+        background:var(--glass);border:1px solid var(--line-soft);border-radius:var(--radius);
+        backdrop-filter:blur(12px);box-shadow:var(--shadow);padding:20px;
+      }
+      .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start;}
+      .grid-even{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;}
+
+      /* ---------- Workflow ---------- */
+      .flow{display:flex;align-items:flex-start;gap:0;padding:8px 4px 2px;}
+      .flow-step{flex:1;text-align:center;position:relative;padding:0 6px;}
+      .flow-step .f-dot{
+        width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:2;
+        background:var(--navy-800);border:2px solid var(--line);transition:border-color .4s, background .4s, box-shadow .4s;
+      }
+      .flow-step .f-dot svg{width:27px;height:27px;}
+      .flow-step::before{content:"";position:absolute;top:29px;left:-50%;width:100%;height:3px;background:var(--line-soft);z-index:1;border-radius:99px;}
+      .flow-step:first-child::before{display:none;}
+      .flow-step::after{content:"";position:absolute;top:29px;left:-50%;width:0;height:3px;background:var(--emerald);z-index:1;border-radius:99px;transition:width .7s ease;}
+      .flow-step:first-child::after{display:none;}
+      .flow-step.active .f-dot{border-color:var(--emerald-bright);background:var(--emerald-soft);box-shadow:0 0 0 7px rgba(16,185,129,.1);}
+      .flow-step.done::after{width:100%;}
+      .flow-step h3{margin:0;font-size:14.5px;font-family:"Sora",sans-serif;}
+      .flow-step p{margin:4px 0 0;font-size:12px;color:var(--ink-faint);line-height:1.45;}
+      .flow-note{text-align:center;color:var(--ink-dim);font-size:13px;margin:14px 0 2px;min-height:19px;}
+      .flow-note b{color:var(--emerald-bright);}
+
+      /* ---------- Inventory ---------- */
+      .inv-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+      .inv-tools input[type="search"],.inv-tools select{
+        background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);
+        border-radius:11px;padding:9px 13px;font:inherit;font-size:14px;
+      }
+      .inv-tools input[type="search"]{flex:1;min-width:180px;}
+      .inv-tools select option{background:var(--navy-850);color:var(--ink);}
+      .inv-table{width:100%;border-collapse:collapse;font-size:14px;}
+      .inv-table th{
+        text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);
+        padding:8px 10px;border-bottom:1px solid var(--line);
+      }
+      .inv-table td{padding:12px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
+      .inv-table tbody tr{transition:background .2s;}
+      .inv-table tbody tr:hover{background:rgba(255,255,255,.03);}
+      .inv-table tbody tr.flash{background:rgba(16,185,129,.12);}
+      .food-name{font-weight:700;display:flex;align-items:center;gap:10px;}
+      .cat-ico{width:34px;height:34px;border-radius:10px;background:var(--emerald-soft);display:grid;place-items:center;flex:none;}
+      .cat-ico svg{width:19px;height:19px;animation:icoBob 3.4s ease-in-out infinite;}
+      @keyframes icoBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2.5px);}}
+      .food-id{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-faint);}
+      .qty{font-family:"JetBrains Mono",monospace;font-weight:700;}
+      .donor-cell{color:var(--ink-dim);font-size:13px;}
+      .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+      .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;}
+      .badge.fresh{background:var(--emerald-soft);color:var(--emerald-bright);}
+      .badge.soon{background:var(--amber-soft);color:var(--amber);}
+      .badge.expired{background:var(--rose-soft);color:var(--rose);}
+      .days{font-size:12px;color:var(--ink-dim);white-space:nowrap;}
+      .days b{color:var(--ink);}
+      .days.over{color:var(--rose);}
+      .empty-row td{text-align:center;color:var(--ink-faint);padding:26px 10px;}
+
+      /* ---------- Priority & queue ---------- */
+      .prio-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+      .prio-list li{
+        display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.03);border:1px solid var(--line-soft);
+        border-radius:12px;padding:9px 12px;font-size:13.5px;
+      }
+      .prio-rank{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--navy-950);
+        background:var(--emerald-bright);border-radius:7px;padding:3px 7px;flex:none;}
+      .prio-list li.urgent .prio-rank{background:var(--rose);color:#fff;}
+      .prio-list li.warn .prio-rank{background:var(--amber);color:#231600;}
+      .prio-list .p-name{font-weight:700;flex:1;min-width:0;}
+      .prio-list .p-name span{display:block;font-weight:500;color:var(--ink-faint);font-size:11.5px;}
+      .queue-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:9px;}
+      .queue-list li{
+        display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start;background:rgba(255,255,255,.03);
+        border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;font-size:13.5px;
+      }
+      .queue-list li.next{border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.07);}
+      .q-pos{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;background:var(--navy-800);
+        border:1px solid var(--line);border-radius:7px;padding:3px 7px;flex:none;margin-top:1px;}
+      .queue-list li.next .q-pos{background:var(--emerald);color:#04160e;border-color:transparent;}
+      .q-body{flex:1 1 170px;min-width:0;}
+      .q-body b{font-size:14px;overflow-wrap:break-word;}
+      .q-body span{display:block;color:var(--ink-dim);font-size:12.5px;margin-top:2px;overflow-wrap:break-word;}
+      .q-tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--emerald-bright);
+        border:1px solid rgba(52,211,153,.4);border-radius:999px;padding:3px 8px;flex:none;margin-left:auto;}
+      #processBtn{
+        width:100%;background:var(--emerald);color:#04160e;border:0;border-radius:13px;padding:13px 18px;
+        font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;
+        box-shadow:0 12px 26px rgba(16,185,129,.28);transition:transform .18s, background .18s, opacity .18s;
+      }
+      #processBtn:hover:not(:disabled){background:var(--emerald-bright);transform:translateY(-1px);}
+      #processBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+      .queue-empty{color:var(--ink-faint);font-size:13.5px;text-align:center;padding:14px 6px;border:1px dashed var(--line);border-radius:12px;margin-bottom:16px;}
+
+      /* ---------- Charts ---------- */
+      .bars{display:flex;flex-direction:column;gap:13px;margin-top:6px;}
+      .bar-row{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:11px;font-size:13px;}
+      .bar-row .b-label{color:var(--ink-dim);font-weight:600;display:flex;align-items:center;gap:7px;}
+      .bar-row .b-label svg{width:16px;height:16px;flex:none;}
+      .bar-track{height:14px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;}
+      .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0d9668,var(--emerald-bright));width:0;transition:width 1s cubic-bezier(.25,.8,.3,1);}
+      .bar-row .b-val{font-family:"JetBrains Mono",monospace;font-weight:700;text-align:right;}
+      .donut-flex{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+      .donut-wrap{position:relative;width:168px;height:168px;flex:none;margin:0 auto;}
+      .donut-wrap svg{transform:rotate(-90deg);}
+      .donut-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;}
+      .donut-center b{font-family:"Sora",sans-serif;font-size:27px;line-height:1;}
+      .donut-center span{font-size:11.5px;color:var(--ink-faint);margin-top:3px;}
+      .legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13.5px;flex:1;min-width:170px;}
+      .legend li{display:flex;align-items:center;gap:9px;}
+      .legend .sw{width:11px;height:11px;border-radius:4px;flex:none;}
+      .legend b{margin-left:auto;font-family:"JetBrains Mono",monospace;}
+      .legend small{color:var(--ink-faint);}
+
+      /* ---------- Map ---------- */
+      .map-layout{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;align-items:stretch;}
+      .map-box{padding:10px;}
+      .map-box svg{width:100%;height:auto;display:block;border-radius:12px;}
+      .marker{cursor:pointer;}
+      .marker .halo{fill:transparent;stroke-width:2;opacity:0;transition:opacity .25s;}
+      .marker:hover .halo,.marker.selected .halo{opacity:1;}
+      .marker .pin-body{transition:transform .25s;}
+      .marker text{pointer-events:none;font-family:"Manrope",sans-serif;}
+      .route-line{fill:none;stroke-width:2.4;stroke-dasharray:7 7;opacity:.85;animation:routeFlow 1.6s linear infinite;}
+      @keyframes routeFlow{to{stroke-dashoffset:-14;}}
+      .route-line.done{stroke-dasharray:none;opacity:.4;animation:none;}
+      .map-detail{display:flex;flex-direction:column;}
+      .map-detail .md-type{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+      .map-detail h3{font-family:"Sora",sans-serif;font-size:19px;margin:6px 0 4px;}
+      .map-detail p{color:var(--ink-dim);font-size:13.5px;line-height:1.55;margin:0 0 12px;}
+      .md-rows{display:flex;flex-direction:column;gap:8px;font-size:13.5px;margin-top:auto;}
+      .md-rows div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line-soft);padding-top:8px;}
+      .md-rows span{color:var(--ink-faint);}
+      .md-rows b{text-align:right;}
+      .map-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-dim);margin-top:12px;padding:0 6px 4px;}
+      .map-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;}
+      .map-legend i.dia{border-radius:3px;transform:rotate(45deg);}
+
+      /* ---------- History & DSA ---------- */
+      .hist-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+      .hist-list li{display:flex;gap:13px;padding:12px 2px;border-bottom:1px solid var(--line-soft);font-size:14px;align-items:flex-start;}
+      .hist-list li:last-child{border-bottom:0;}
+      .hist-check{width:30px;height:30px;border-radius:50%;background:var(--emerald-soft);display:grid;place-items:center;flex:none;}
+      .hist-check svg{width:16px;height:16px;}
+      .hist-list .h-body{flex:1;min-width:0;}
+      .hist-list .h-body b{display:block;}
+      .hist-list .h-body span{color:var(--ink-faint);font-size:12.5px;}
+      .hist-list .h-qty{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--emerald-bright);white-space:nowrap;}
+      .hist-list li.new-item{animation:histIn .55s ease;}
+      @keyframes histIn{from{opacity:0;transform:translateY(-8px);background:rgba(16,185,129,.12);}to{opacity:1;transform:translateY(0);}}
+      .dsa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+      .dsa{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:14px;padding:15px 16px;}
+      .dsa h3{margin:0 0 5px;font-size:14.5px;font-family:"Sora",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+      .dsa h3 code{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--emerald-bright);background:var(--emerald-soft);padding:3px 8px;border-radius:99px;font-weight:700;}
+      .dsa p{margin:0;font-size:12.8px;color:var(--ink-dim);line-height:1.55;}
+
+      /* ---------- Closing ---------- */
+      .closing{
+        margin-top:40px;text-align:center;padding:44px 22px 38px;border-radius:22px;position:relative;overflow:hidden;
+        background:linear-gradient(160deg, rgba(16,185,129,.14), rgba(255,255,255,.02) 55%);
+        border:1px solid rgba(52,211,153,.25);
+      }
+      .closing svg{width:44px;height:44px;margin-bottom:12px;}
+      .closing h2{font-family:"Sora",sans-serif;font-size:clamp(21px,3.6vw,28px);margin:0 0 8px;letter-spacing:-.01em;}
+      .closing p{color:var(--ink-dim);margin:0 auto;max-width:520px;font-size:14.5px;line-height:1.6;}
+      .closing .c-stats{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:22px;}
+      .closing .c-stats div b{display:block;font-family:"Sora",sans-serif;font-size:22px;color:var(--emerald-bright);}
+      .closing .c-stats div span{font-size:12px;color:var(--ink-faint);}
+      footer.foot{text-align:center;color:var(--ink-faint);font-size:12.5px;margin-top:26px;line-height:1.7;}
+
+      /* ---------- Toast ---------- */
+      #toast{
+        position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:70;opacity:0;
+        display:flex;align-items:center;gap:13px;background:#0c2b21;border:1px solid rgba(52,211,153,.5);
+        color:var(--ink);border-radius:16px;padding:13px 20px 13px 14px;box-shadow:0 22px 50px rgba(0,0,0,.55);
+        transition:transform .5s cubic-bezier(.2,.9,.3,1.2), opacity .4s;width:min(440px, calc(100vw - 32px));
+      }
+      #toast.show{transform:translate(-50%,0);opacity:1;}
+      #toast .t-check{width:38px;height:38px;flex:none;}
+      #toast .t-check circle{stroke:var(--emerald-bright);stroke-width:2.4;fill:rgba(16,185,129,.15);
+        stroke-dasharray:120;stroke-dashoffset:120;}
+      #toast .t-check path{stroke:var(--emerald-bright);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;
+        stroke-dasharray:40;stroke-dashoffset:40;}
+      #toast.show .t-check circle{animation:draw .5s ease forwards;}
+      #toast.show .t-check path{animation:draw .4s .35s ease forwards;}
+      @keyframes draw{to{stroke-dashoffset:0;}}
+      #toast b{display:block;font-size:14.5px;}
+      #toast span{font-size:12.5px;color:var(--ink-dim);}
+
+      /* ---------- Responsive ---------- */
+      @media (max-width:1020px){
+        .stats{grid-template-columns:repeat(3,1fr);}
+        .grid-2,.map-layout{grid-template-columns:1fr;}
+        .dsa-grid{grid-template-columns:repeat(2,1fr);}
+      }
+      @media (max-width:820px){
+        .grid-even{grid-template-columns:1fr;}
+        header.top{flex-direction:column;align-items:flex-start;gap:12px;}
+      }
+      @media (max-width:640px){
+        .wrap{padding:0 12px 44px;}
+        /* Header stacks, date chip goes full width */
+        header.top{padding:22px 0 2px;}
+        .brand{gap:11px;align-items:flex-start;}
+        .brand-mark{width:44px;height:44px;border-radius:13px;}
+        .brand-mark svg{width:25px;height:25px;}
+        .brand p{font-size:12.5px;}
+        .date-chip{width:100%;justify-content:center;padding:8px 12px;font-size:12.5px;text-align:center;}
+        /* Sections & panels tighten up */
+        section{margin-top:26px;}
+        .sec-head{flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:11px;}
+        .sec-head h2{font-size:18px;}
+        .panel{padding:15px 14px;border-radius:15px;}
+        /* Stat cards: 2 across, last card spans the full row */
+        .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px;}
+        .stat{padding:14px 14px 12px;border-radius:15px;}
+        .stat:last-child{grid-column:1 / -1;}
+        .stat .s-icon{width:34px;height:34px;border-radius:10px;margin-bottom:9px;}
+        .stat .s-num{font-size:26px;}
+        .stat .s-label{font-size:12.5px;}
+        .stat .s-sub{font-size:11.5px;line-height:1.45;}
+        /* Workflow becomes a 2x2 grid, descriptions stay visible */
+        .flow{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;padding:4px 0 0;}
+        .flow-step{padding:0 4px;}
+        .flow-step::before,.flow-step::after{display:none;}
+        .flow-step .f-dot{width:50px;height:50px;margin-bottom:8px;}
+        .flow-step .f-dot svg{width:24px;height:24px;}
+        .flow-step h3{font-size:13.5px;}
+        .flow-step p{font-size:11.5px;}
+        .flow-note{font-size:12.5px;margin-top:12px;}
+        /* Inventory tools: search full row, filters side by side */
+        .inv-tools{gap:8px;}
+        .inv-tools input[type="search"]{flex:1 1 100%;min-width:0;padding:10px 13px;}
+        .inv-tools select{flex:1 1 calc(50% - 4px);min-width:0;padding:10px 10px;}
+        /* Inventory table becomes stacked cards */
+        .inv-table thead{display:none;}
+        .inv-table,.inv-table tbody,.inv-table tr,.inv-table td{display:block;width:100%;}
+        .inv-table tbody tr{border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.02);}
+        .inv-table td{border:0;padding:4px 0;}
+        .inv-table td.cell-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+        .inv-table td.cell-meta::before{content:attr(data-l);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;flex:none;}
+        /* Queue & priority rows wrap instead of squeezing */
+        .queue-list li{flex-wrap:wrap;}
+        .q-tag{margin-left:auto;}
+        .prio-list li{flex-wrap:wrap;row-gap:2px;}
+        .prio-list .days{margin-left:auto;}
+        /* Charts stack, donut centres above its legend */
+        .bar-row{grid-template-columns:96px 1fr 36px;gap:8px;font-size:12.5px;}
+        .donut-flex{flex-direction:column;gap:16px;}
+        .legend{width:100%;min-width:0;}
+        /* Map pans sideways inside its own panel so markers stay tappable */
+        .map-box{padding:8px;}
+        .map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
+        .map-scroll svg{min-width:560px;}
+        .map-hint{display:block;font-size:12px;color:var(--ink-faint);margin:10px 6px 0;}
+        .map-legend{gap:9px 14px;font-size:12px;margin-top:8px;}
+        .md-rows div{flex-direction:column;gap:1px;}
+        .md-rows b{text-align:left;}
+        /* History rows tighten */
+        .hist-list li{gap:10px;font-size:13.5px;}
+        .hist-list .h-qty{font-size:12.5px;}
+        .dsa-grid{grid-template-columns:1fr;}
+        /* Closing & footer */
+        .closing{padding:32px 16px 28px;border-radius:18px;margin-top:30px;}
+        .closing .c-stats{gap:18px 26px;}
+        footer.foot{font-size:12px;}
+        #toast{bottom:16px;}
+      }
+      @media (max-width:380px){
+        .stats{gap:8px;}
+        .stat{padding:12px 12px 11px;}
+        .stat .s-num{font-size:23px;}
+        .inv-tools select{flex-basis:100%;}
+        .bar-row{grid-template-columns:84px 1fr 32px;}
+        .flow{gap:14px 6px;}
+        #intro h1{font-size:25px;}
+        #enterBtn{width:100%;max-width:280px;}
+      }
+      /* ---------- Improvements: badges, CRUD, requests, DSA lab ---------- */
+      .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+      .demo-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+        color:var(--amber);background:var(--amber-soft);border:1px solid rgba(245,181,68,.4);border-radius:999px;padding:6px 12px;white-space:nowrap;}
+      .ghost-btn{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+        padding:8px 16px;font-weight:700;font-size:13px;transition:background .18s,border-color .18s;}
+      .ghost-btn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(52,211,153,.5);}
+      .ghost-btn:disabled{opacity:.45;cursor:not-allowed;}
+      .solid-btn{background:var(--emerald);color:#04160e;border:0;border-radius:11px;padding:9px 16px;font-weight:800;font-size:13.5px;transition:background .18s;}
+      .solid-btn:hover:not(:disabled){background:var(--emerald-bright);}
+      .solid-btn:disabled{opacity:.45;cursor:not-allowed;}
+      .danger-btn{background:var(--rose);color:#2b060d;border:0;border-radius:11px;padding:9px 16px;font-weight:800;font-size:13.5px;}
+      .mini-btn{min-height:0;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);color:var(--ink);
+        border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;transition:background .15s,border-color .15s;}
+      .mini-btn:hover{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.12);}
+      .mini-btn.danger:hover{border-color:rgba(251,113,133,.6);background:var(--rose-soft);}
+      .row-actions{display:inline-flex;gap:6px;flex-wrap:wrap;}
+      .avail{font-size:11.5px;color:var(--ink-faint);}
+      .badge.done{background:rgba(125,160,190,.16);color:#a9c3d8;}
+      .inv-tools input[type="date"]{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);
+        border-radius:11px;padding:9px 13px;font:inherit;font-size:14px;color-scheme:dark;}
+      .map-badge{margin:2px 2px 10px;}
+      /* Request form & settled list */
+      .req-form{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:14px;display:flex;flex-direction:column;gap:9px;}
+      .req-form h4,.settle-h{margin:0;font-family:"Sora",sans-serif;font-size:13.5px;}
+      .req-form label{font-size:12px;font-weight:700;color:var(--ink-dim);display:flex;flex-direction:column;gap:5px;}
+      .req-form select,.req-form input{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);
+        border-radius:10px;padding:8px 11px;font:inherit;font-size:13.5px;width:100%;}
+      .req-form select option{background:var(--navy-850);color:var(--ink);}
+      .settle-h{margin-top:16px;}
+      .settle-list{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;}
+      .settle-list li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-dim);background:rgba(255,255,255,.03);
+        border:1px solid var(--line-soft);border-radius:10px;padding:7px 10px;}
+      .settle-list li>span:last-child{flex:1;min-width:0;overflow-wrap:break-word;}
+      .settle-list .badge{flex:none;}
+      .q-body span.q-meta{margin-top:7px;}
+      .q-actions{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;min-width:0;margin-top:2px;}
+      .form-error{color:var(--rose);font-size:12.5px;font-weight:600;margin:0;}
+      /* Modal */
+      .modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(3,8,16,.72);backdrop-filter:blur(6px);
+        display:flex;align-items:center;justify-content:center;padding:18px;}
+      .modal-overlay[hidden]{display:none;}
+      .modal-card{background:var(--navy-850);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+        width:min(480px,100%);padding:22px;max-height:calc(100vh - 36px);overflow-y:auto;}
+      .modal-card.small{width:min(400px,100%);}
+      .modal-card h3{font-family:"Sora",sans-serif;margin:0 0 14px;font-size:18px;}
+      .modal-card p{color:var(--ink-dim);font-size:14px;line-height:1.55;}
+      .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;flex:1;min-width:0;}
+      .field label{font-size:12px;font-weight:700;color:var(--ink-dim);}
+      .field input,.field select{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);
+        border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;width:100%;color-scheme:dark;}
+      .field select option{background:var(--navy-850);color:var(--ink);}
+      .field input:disabled,.field select:disabled{opacity:.65;}
+      .field-row{display:flex;gap:12px;}
+      .form-note{font-size:12px;color:var(--ink-faint);margin:2px 0 0;}
+      .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap;}
+      /* DSA lab */
+      .lab-h{margin:0 0 6px;font-size:16px;font-family:"Sora",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+      .lab-h code{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--emerald-bright);background:var(--emerald-soft);padding:3px 8px;border-radius:99px;font-weight:700;}
+      .lab-p{margin:0 0 14px;font-size:13px;color:var(--ink-dim);line-height:1.55;}
+      .ll-wrap{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+      .ll-node{display:inline-flex;flex-direction:column;background:var(--navy-800);border:1px solid rgba(52,211,153,.4);border-radius:10px;padding:6px 11px;}
+      .ll-node b{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--emerald-bright);}
+      .ll-node span{font-size:11.5px;color:var(--ink-dim);}
+      .ll-arrow{color:var(--ink-faint);font-weight:700;}
+      .ll-tag{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;}
+      .chip-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+      .q-chip{display:inline-flex;flex-direction:column;background:var(--navy-800);border:1px solid rgba(56,189,248,.4);border-radius:10px;padding:6px 11px;}
+      .q-chip em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.07em;color:var(--sky);}
+      .q-chip b{font-size:12.5px;}
+      .q-chip span{font-size:11.5px;color:var(--ink-dim);}
+      .s-chip{display:inline-flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:9px;padding:5px 9px;}
+      .s-chip b{font-family:"JetBrains Mono",monospace;font-size:11.5px;}
+      .s-chip span{font-size:10.5px;color:var(--ink-faint);}
+      .sort-cap{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin:10px 0 6px;}
+      .sort-cap:first-child{margin-top:0;}
+      .stack-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+      .stack-item{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:10px;padding:8px 12px;font-size:13px;}
+      .stack-item.top{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.08);}
+      .stack-item em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.07em;color:var(--emerald-bright);margin-right:8px;}
+      .dsa-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+      .dsa-controls input{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);border-radius:10px;
+        padding:8px 12px;font:inherit;font-size:13.5px;flex:1;min-width:150px;}
+      .dsa-result{font-size:13px;color:var(--ink-dim);margin:12px 0 0;min-height:18px;line-height:1.5;}
+      .dsa-empty{color:var(--ink-faint);font-size:13px;margin:0;}
+      .bst-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+      .bst-scroll svg{display:block;margin:0 auto;}
+      .bs-chip{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;background:var(--navy-800);
+        border:1px solid var(--line);border-radius:9px;padding:7px 11px;}
+      .bs-chip.mid{border-color:var(--amber);color:var(--amber);}
+      .bs-chip.found{background:var(--emerald);color:#04160e;border-color:transparent;}
+      @media (max-width:640px){
+        .head-actions{width:100%;}
+        .field-row{flex-direction:column;gap:0;}
+        .inv-tools input[type="date"]{flex:1 1 calc(50% - 4px);min-width:0;}
+        #addItemBtn{flex:1 1 100%;}
+        .modal-card{padding:18px 16px;}
+        .q-actions .mini-btn{flex:1;}
+      }
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+        html{scroll-behavior:auto;}
+        .route-line{animation:none;}
+      }
+
+      /* ============ GUI POLISH — v8 refinement (same palette & layout) ============ */
+      ::selection{background:rgba(16,185,129,.35);color:#fff;}
+      ::-webkit-scrollbar{width:10px;height:8px;}
+      ::-webkit-scrollbar-track{background:#071426;}
+      ::-webkit-scrollbar-thumb{background:#1a3a2f;border-radius:99px;border:2px solid #071426;}
+      ::-webkit-scrollbar-thumb:hover{background:#10b981;}
+
+      body{line-height:1.6;letter-spacing:.01em;}
+      body::before{
+        content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+        background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+        background-size:26px 26px;
+        mask-image:linear-gradient(180deg, black 0%, transparent 62%);
+        -webkit-mask-image:linear-gradient(180deg, black 0%, transparent 62%);
+      }
+      .wrap{position:relative;z-index:1;padding-top:2px;}
+
+      /* Header — cleaner, more premium */
+      header.top{padding:28px 2px 10px;align-items:center;}
+      .brand-mark{
+        width:56px;height:56px;border-radius:17px;
+        background:linear-gradient(150deg, rgba(52,211,153,.38), rgba(16,185,129,.10) 58%, rgba(56,189,248,.08));
+        border:1px solid rgba(52,211,153,.5);
+        box-shadow:0 10px 26px rgba(16,185,129,.18), inset 0 1px 0 rgba(255,255,255,.18);
+      }
+      .brand h1{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.03em;}
+      .brand p{font-size:13.5px;color:#a8c2b6;max-width:560px;}
+      .date-chip{
+        background:rgba(255,255,255,.06);border-color:rgba(148,210,189,.22);
+        box-shadow:0 8px 22px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
+        padding:10px 18px;
+      }
+      .demo-badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.08);letter-spacing:.07em;}
+      .ghost-btn{backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+      .ghost-btn:active,.solid-btn:active,.mini-btn:active{transform:scale(.97);}
+
+      /* Section headings — stronger hierarchy */
+      section{margin-top:38px;}
+      .sec-head{margin-bottom:16px;padding:0 2px;}
+      .sec-head h2{font-size:21px;font-weight:700;letter-spacing:-.02em;gap:11px;}
+      .sec-head h2 .tick{width:10px;height:10px;border-radius:99px;background:linear-gradient(180deg,var(--emerald-bright),var(--emerald));box-shadow:0 0 0 4px rgba(16,185,129,.14);}
+      .sec-head p{font-size:13px;color:#7f9a8e;font-weight:500;}
+
+      /* Panels — softer glass, clearer edge */
+      .panel{
+        background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.032));
+        border-color:rgba(255,255,255,.09);
+        border-radius:20px;
+        box-shadow:0 20px 44px rgba(2,8,18,.42), inset 0 1px 0 rgba(255,255,255,.06);
+        padding:22px;
+      }
+
+      /* Stat cards — lift + depth on hover (desktop) */
+      .stats{gap:16px;margin-top:24px;}
+      .stat{
+        border-radius:20px;padding:20px 18px 18px;
+        background:linear-gradient(165deg, rgba(255,255,255,.065), rgba(255,255,255,.03));
+        border-color:rgba(255,255,255,.09);
+        box-shadow:0 16px 36px rgba(2,8,18,.38), inset 0 1px 0 rgba(255,255,255,.06);
+        transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+      }
+      .stat::before{height:3px;background:linear-gradient(90deg,var(--emerald-bright),rgba(16,185,129,.15) 72%,transparent);}
+      .stat .s-icon{
+        width:42px;height:42px;border-radius:12px;
+        background:linear-gradient(145deg, rgba(52,211,153,.22), rgba(16,185,129,.10));
+        border:1px solid rgba(52,211,153,.22);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      .stat .s-num{font-size:34px;letter-spacing:-.03em;}
+      .stat .s-label{font-size:13.5px;margin-top:7px;}
+      .stat .s-sub{font-size:12px;line-height:1.5;color:#718a7f;}
+      @media (hover:hover){
+        .stat:hover{transform:translateY(-4px);border-color:rgba(52,211,153,.32);box-shadow:0 22px 44px rgba(2,8,18,.5), 0 8px 22px rgba(16,185,129,.08);}
+        .panel{transition:border-color .25s ease, box-shadow .25s ease;}
+        .dsa:hover{border-color:rgba(52,211,153,.28);background:rgba(255,255,255,.045);}
+        .queue-list li:hover,.prio-list li:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.045);}
+      }
+
+      /* Workflow */
+      .flow-step .f-dot{
+        width:60px;height:60px;
+        background:linear-gradient(160deg, #102a44, #0b1e33);
+        border-color:rgba(148,210,189,.28);
+        box-shadow:0 10px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+      }
+      .flow-step.active .f-dot{box-shadow:0 0 0 8px rgba(16,185,129,.10), 0 10px 22px rgba(0,0,0,.28);}
+      .flow-step h3{font-size:15px;letter-spacing:-.01em;}
+      .flow-note{
+        background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.12);
+        border-radius:99px;padding:8px 16px;display:inline-block;min-height:0;
+      }
+      .panel:has(.flow){text-align:center;}
+      .panel:has(.flow) .flow{text-align:center;}
+      .panel:has(.flow) .flow-note{margin-top:16px;}
+
+      /* Forms & controls — clearer focus, softer fields */
+      .inv-tools{gap:10px;margin-bottom:16px;}
+      .inv-tools input[type="search"],.inv-tools select,.inv-tools input[type="date"],
+      .req-form select,.req-form input,.field input,.field select,.dsa-controls input{
+        background:rgba(4,14,26,.45);border-color:rgba(255,255,255,.10);
+        border-radius:12px;transition:border-color .18s, box-shadow .18s, background .18s;
+      }
+      .inv-tools input[type="search"]:focus,.inv-tools select:focus,.inv-tools input[type="date"]:focus,
+      .req-form select:focus,.req-form input:focus,.field input:focus,.field select:focus,.dsa-controls input:focus{
+        outline:none;border-color:rgba(52,211,153,.65);box-shadow:0 0 0 3px rgba(16,185,129,.16);background:rgba(4,14,26,.65);
+      }
+      .solid-btn,#processBtn{
+        background:linear-gradient(180deg,#1bc98a,#0ea873);
+        box-shadow:0 12px 26px rgba(16,185,129,.26), inset 0 1px 0 rgba(255,255,255,.22);
+        border-radius:12px;letter-spacing:.01em;
+      }
+      .solid-btn:hover:not(:disabled),#processBtn:hover:not(:disabled){background:linear-gradient(180deg,#2ad79a,#12b981);}
+      .mini-btn{border-radius:9px;padding:6px 12px;background:rgba(255,255,255,.055);}
+      .badge{letter-spacing:.02em;padding:5px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+
+      /* Table — cleaner header & rows */
+      .inv-table th{font-size:11px;letter-spacing:.09em;padding:10px 10px 9px;color:#7e9a8d;background:rgba(255,255,255,.02);}
+      .inv-table td{padding:14px 10px;}
+      .inv-table tbody tr{border-radius:10px;}
+      .food-name{font-size:14.5px;letter-spacing:-.01em;}
+      .cat-ico{width:36px;height:36px;border-radius:11px;border:1px solid rgba(52,211,153,.16);}
+
+      /* Queue / priority / history lists */
+      .queue-list li,.prio-list li{border-radius:14px;padding:12px 14px;transition:border-color .2s, background .2s;}
+      .queue-list li.next{background:linear-gradient(90deg, rgba(16,185,129,.10), rgba(16,185,129,.04));border-color:rgba(52,211,153,.45);}
+      .q-pos{border-radius:8px;padding:4px 8px;}
+      .hist-list li{padding:14px 4px;}
+      .hist-check{box-shadow:inset 0 0 0 1px rgba(52,211,153,.18);}
+
+      /* Charts */
+      .bar-track{height:15px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);}
+      .bar-fill{background:linear-gradient(90deg,#0a8a5f,#22c98d 55%,#34d399);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);}
+      .donut-wrap{filter:drop-shadow(0 14px 22px rgba(0,0,0,.28));}
+      .legend li{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);}
+      .legend{gap:8px;}
+
+      /* DSA cards & lab */
+      .dsa{border-radius:16px;padding:17px 18px;transition:border-color .2s, background .2s;}
+      .dsa h3{font-size:15px;}
+      .ll-node,.q-chip,.bs-chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+      .stack-item{border-radius:11px;}
+
+      /* Map */
+      .map-box{padding:12px;}
+      .map-box svg{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
+      .map-detail h3{font-size:20px;letter-spacing:-.02em;}
+
+      /* Closing & footer */
+      .closing{
+        border-radius:24px;padding:48px 24px 40px;
+        background:linear-gradient(165deg, rgba(16,185,129,.16), rgba(255,255,255,.025) 58%, rgba(56,189,248,.05));
+        border-color:rgba(52,211,153,.30);
+        box-shadow:0 24px 50px rgba(2,8,18,.38), inset 0 1px 0 rgba(255,255,255,.07);
+      }
+      .closing h2{letter-spacing:-.02em;}
+      footer.foot{padding:0 12px;line-height:1.8;color:#687f74;}
+
+      /* Modal & toast */
+      .modal-card{border-radius:20px;background:linear-gradient(180deg,#0c1f36,#0a1a30);box-shadow:0 28px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);}
+      #toast{border-radius:18px;backdrop-filter:blur(14px);background:rgba(10,38,28,.92);box-shadow:0 24px 54px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);}
+
+      /* Intro — same look, slightly richer */
+      .intro-logo{box-shadow:0 0 0 12px rgba(16,185,129,.055), 0 26px 54px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.16);}
+      #enterBtn{padding:13px 34px;box-shadow:0 14px 32px rgba(16,185,129,.32), inset 0 1px 0 rgba(255,255,255,.25);}
+
+      @media (max-width:640px){
+        .wrap{padding:0 14px 48px;}
+        header.top{padding:22px 0 6px;}
+        .brand-mark{width:48px;height:48px;border-radius:14px;}
+        .brand h1{font-size:24px;}
+        .panel{padding:17px 15px;border-radius:18px;}
+        .stat{border-radius:18px;padding:16px 14px 14px;}
+        .stat .s-num{font-size:28px;}
+        .sec-head h2{font-size:19px;}
+        section{margin-top:30px;}
+        .flow-note{border-radius:14px;width:100%;}
+        .closing{border-radius:20px;padding:36px 18px 30px;}
+      }
+      /* Stat icon tints — subtle differentiation, same palette family */
+      #statPending .s-icon{background:linear-gradient(145deg, rgba(245,181,68,.20), rgba(245,181,68,.08));border-color:rgba(245,181,68,.24);}
+      #statPending::before{background:linear-gradient(90deg,var(--amber),rgba(245,181,68,.12) 72%,transparent);}
+      #statSaved .s-icon{background:linear-gradient(145deg, rgba(52,211,153,.26), rgba(16,185,129,.10));}
+      .head-actions{gap:9px;}
+      @media (prefers-reduced-motion: reduce){
+        .stat,.panel,.dsa{transition:none !important;}
+      }
+    </style>
+  </head>
+  <body>
+
+  <!-- ===== Animated intro ===== -->
+  <div id="intro" role="dialog" aria-label="Welcome">
+    <div class="leaf-field" id="leafField" aria-hidden="true"></div>
+    <div class="intro-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M24 42c-8 0-14-5.4-14-13 0-5 3-9.4 7-11.6C18.6 10 22 5 29 3.6c.9 3.8.4 8-1.6 11.4C30.6 16.6 34 20.8 34 26c0 3.4-1.5 6.2-3.8 8.2" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><path d="M10 29c4.5 1 8 3.4 10.4 7M24 42c1-6 4-11 9-14.6" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/><path d="M17 34.5c-2.6-1.4-4.4-3.8-5-6.7 3 .4 5.4 1.9 7 4.3" fill="#34d399"/></svg>
+    </div>
+    <h1>Shazain</h1>
+    <p>Food Wastage Management System — Hifz-e-Ta'am, Save Food, Feed People</p>
+    <button id="enterBtn" type="button">Open Dashboard</button>
+    <div class="intro-bar" aria-hidden="true"><i></i></div>
+  </div>
+
+  <div class="wrap">
+    <!-- ===== Header ===== -->
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 42c-8 0-14-5.4-14-13 0-5 3-9.4 7-11.6C18.6 10 22 5 29 3.6c.9 3.8.4 8-1.6 11.4C30.6 16.6 34 20.8 34 26c0 3.4-1.5 6.2-3.8 8.2" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><path d="M10 29c4.5 1 8 3.4 10.4 7M24 42c1-6 4-11 9-14.6" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/><path d="M17 34.5c-2.6-1.4-4.4-3.8-5-6.7 3 .4 5.4 1.9 7 4.3" fill="#34d399"/></svg>
+        </div>
+        <div>
+          <h1>Shazain</h1>
+          <p>Food Wastage Management System — Hifz-e-Ta'am, Save Food, Feed People</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="demo-badge">Demo data</span>
+        <button type="button" class="ghost-btn" id="resetBtn">Reset demo data</button>
+        <div class="date-chip"><span class="live-dot" aria-hidden="true"></span> Today &middot; <b>Tuesday, 1 December 2026</b></div>
+      </div>
+    </header>
+
+    <!-- ===== Stat cards ===== -->
+    <div class="stats" role="region" aria-label="Key statistics">
+      <div class="stat" id="statItems">
+        <div class="s-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5v7a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.5v-7a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4a2 2 0 0 1 1 1.73Z"/><path d="m3.3 8.3 8.7 5 8.7-5M12 22V13"/></svg></div>
+        <div class="s-num"><span data-count id="numItems">0</span></div>
+        <div class="s-label">Total Food Items</div>
+        <div class="s-sub">Records in the inventory linked list</div>
+      </div>
+      <div class="stat" id="statAvail">
+        <div class="s-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.97 0-9-2.24-9-5v-8c0-2.76 4.03-5 9-5s9 2.24 9 5v8c0 2.76-4.03 5-9 5Z"/><path d="M3 12c0 2.76 4.03 5 9 5s9-2.24 9-5M3 16c0 2.76 4.03 5 9 5"/></svg></div>
+        <div class="s-num"><span data-count id="numAvail">0</span><small>servings</small></div>
+        <div class="s-label">Available Donations</div>
+        <div class="s-sub">Non-expired servings, ready to donate</div>
+      </div>
+      <div class="stat" id="statPending">
+        <div class="s-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f5b544" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <div class="s-num"><span data-count id="numPending">0</span></div>
+        <div class="s-label">Pending Requests</div>
+        <div class="s-sub">Waiting in the FIFO request queue</div>
+      </div>
+      <div class="stat" id="statDone">
+        <div class="s-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div class="s-num"><span data-count id="numDone">0</span></div>
+        <div class="s-label">Completed Donations</div>
+        <div class="s-sub">Requests fulfilled &amp; delivered</div>
+      </div>
+      <div class="stat" id="statSaved">
+        <div class="s-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5 0-8-3.2-8-7.5C4 9.6 6.6 6.4 10 5 11 2.8 13.4 1.6 16.5 1.3c.3 3.4-.6 6.4-2.4 8.6C16.4 11.3 18 13.6 18 16c0 2.9-2.5 5-6 5Z"/><path d="M4 21c1.2-3.4 3.6-6 7-7.5"/></svg></div>
+        <div class="s-num"><span data-count id="numSaved">0</span><small>servings</small></div>
+        <div class="s-label">Total Food Saved</div>
+        <div class="s-sub">Servings rescued from going to waste</div>
+      </div>
+    </div>
+
+    <!-- ===== Workflow animation ===== -->
+    <section aria-labelledby="flowH">
+      <div class="sec-head">
+        <h2 id="flowH"><span class="tick"></span>How a Donation Flows</h2>
+        <p>Donor &rarr; Registration &rarr; Request &rarr; Receiver</p>
+      </div>
+      <div class="panel">
+        <div class="flow" id="flow">
+          <div class="flow-step" data-step="0">
+            <div class="f-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <h3>Donor</h3>
+            <p>Restaurants, bakeries &amp; farms list their surplus food</p>
+          </div>
+          <div class="flow-step" data-step="1">
+            <div class="f-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div>
+            <h3>Registration</h3>
+            <p>Items enter the inventory with quantity &amp; expiry dates</p>
+          </div>
+          <div class="flow-step" data-step="2">
+            <div class="f-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="#34d399"/><circle cx="3.5" cy="12" r="1" fill="#34d399"/><circle cx="3.5" cy="18" r="1" fill="#34d399"/></svg></div>
+            <h3>Request</h3>
+            <p>Shelters join the FIFO queue &mdash; first come, first served</p>
+          </div>
+          <div class="flow-step" data-step="3">
+            <div class="f-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5.5 5.5 0 0 0-9.8-3.4L12 6.2l1-1a5.5 5.5 0 1 1-9.8 3.4" opacity="0"/><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.1a5 5 0 1 1 7.5 6.5Z"/></svg></div>
+            <h3>Receiver</h3>
+            <p>Food reaches shelters &amp; food banks before it expires</p>
+          </div>
+        </div>
+        <p class="flow-note" id="flowNote" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== Inventory + side column ===== -->
+    <section aria-labelledby="invH">
+      <div class="sec-head">
+        <h2 id="invH"><span class="tick"></span>Food Inventory</h2>
+        <p>Sorted by expiry priority &middot; freshness checked against 1 Dec 2026</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="inv-tools">
+            <input type="search" id="invSearch" placeholder="Search by name, donor or ID&hellip;" aria-label="Search food items" />
+            <select id="invCat" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option>Cooked</option><option>Bakery</option><option>Vegetables</option>
+              <option>Fruits</option><option>Dairy</option><option>Grains</option>
+            </select>
+            <select id="invFresh" aria-label="Filter by freshness">
+              <option value="">All freshness</option>
+              <option value="fresh">Fresh</option>
+              <option value="soon">Expiring Soon</option>
+              <option value="expired">Expired</option>
+            </select>
+            <input type="date" id="invExpiry" aria-label="Show items expiring on or before this date" title="Expiry on or before this date" />
+            <button type="button" id="addItemBtn" class="solid-btn">+ Add Food Item</button>
+          </div>
+          <table class="inv-table">
+            <thead>
+              <tr><th>Food Item</th><th>Category</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Donor</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="sec-head" style="margin-bottom:12px;">
+              <h2 style="font-size:16.5px;"><span class="tick"></span>Request Queue &middot; FIFO</h2>
+            </div>
+            <ul class="queue-list" id="queueList"></ul>
+            <div class="queue-empty" id="queueEmpty" hidden>Queue is empty &mdash; every request has been fulfilled.</div>
+            <button id="processBtn" type="button">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Process Next Request
+            </button>
+            <p style="margin:10px 0 0;font-size:12px;color:var(--ink-faint);text-align:center;">Dequeues the front request, donates the food and logs it to history.</p>
+            <div class="req-form">
+              <h4>New donation request</h4>
+              <label>Receiver
+                <select id="reqReceiver" aria-label="Receiver for new request"></select>
+              </label>
+              <label>Food item
+                <select id="reqFood" aria-label="Food item for new request"></select>
+              </label>
+              <label>Servings needed
+                <input id="reqQty" type="number" min="1" step="1" placeholder="e.g. 20" aria-label="Servings needed" />
+              </label>
+              <button id="reqAddBtn" class="solid-btn" type="button">Add Request &middot; Enqueue</button>
+              <p class="form-error" id="reqError" hidden></p>
+            </div>
+            <h4 class="settle-h" id="settledHead" hidden>Settled requests</h4>
+            <ul class="settle-list" id="settledList"></ul>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head" style="margin-bottom:12px;">
+              <h2 style="font-size:16.5px;"><span class="tick"></span>Expiry Priority Order</h2>
+            </div>
+            <ol class="prio-list" id="prioList"></ol>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--ink-faint);">Soonest expiry first &mdash; the order the priority sort produces.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Analytics ===== -->
+    <section aria-labelledby="anaH">
+      <div class="sec-head">
+        <h2 id="anaH"><span class="tick"></span>Analytics</h2>
+        <p>Live from the inventory &mdash; updates as donations are processed</p>
+      </div>
+      <div class="grid-even">
+        <div class="panel">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <h2 style="font-size:16.5px;">Servings by Category</h2>
+            <p id="catTotal"></p>
+          </div>
+          <div class="bars" id="catBars"></div>
+        </div>
+        <div class="panel">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <h2 style="font-size:16.5px;">Freshness Breakdown</h2>
+            <p>by servings in stock</p>
+          </div>
+          <div class="donut-flex">
+            <div class="donut-wrap">
+              <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Freshness donut chart">
+                <circle cx="84" cy="84" r="66" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="20"/>
+                <circle id="arcFresh" cx="84" cy="84" r="66" fill="none" stroke="#10b981" stroke-width="20" stroke-linecap="butt"/>
+                <circle id="arcSoon" cx="84" cy="84" r="66" fill="none" stroke="#f5b544" stroke-width="20" stroke-linecap="butt"/>
+                <circle id="arcExp" cx="84" cy="84" r="66" fill="none" stroke="#fb7185" stroke-width="20" stroke-linecap="butt"/>
+              </svg>
+              <div class="donut-center"><b id="donutTotal">0</b><span>servings<br/>in stock</span></div>
+            </div>
+            <ul class="legend">
+              <li><span class="sw" style="background:#10b981"></span>Fresh <small>(&gt; 3 days left)</small><b id="legFresh">0</b></li>
+              <li><span class="sw" style="background:#f5b544"></span>Expiring Soon <small>(0&ndash;3 days)</small><b id="legSoon">0</b></li>
+              <li><span class="sw" style="background:#fb7185"></span>Expired <small>(past expiry)</small><b id="legExp">0</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <div class="sec-head" style="margin-bottom:8px;">
+          <h2 style="font-size:16.5px;">Monthly Overview &middot; Donations &amp; Wastage</h2>
+          <p id="monthSummary"></p>
+        </div>
+        <div class="bars" id="monthlyBars"></div>
+      </div>
+    </section>
+
+    <!-- ===== Interactive map ===== -->
+    <section aria-labelledby="mapH">
+      <div class="sec-head">
+        <h2 id="mapH"><span class="tick"></span>Donation Map</h2>
+        <p>Fictional city &middot; tap any marker for details</p>
+      </div>
+      <div class="map-layout">
+        <div class="panel map-box">
+          <span class="demo-badge map-badge">Demonstration map &middot; fictional locations</span>
+          <div class="map-scroll">
+          <svg id="cityMap" viewBox="0 0 1000 600" role="group" aria-label="City map with donor and receiver locations">
+            <defs>
+              <pattern id="blocks" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="#0a1a30"/>
+                <rect x="6" y="6" width="88" height="88" rx="10" fill="#0d2440"/>
+              </pattern>
+            </defs>
+            <rect width="1000" height="600" fill="url(#blocks)"/>
+            <!-- river -->
+            <path d="M0 470 C 220 430, 330 540, 560 505 S 880 440, 1000 480 L1000 600 L0 600 Z" fill="#0b2f4a" opacity=".85"/>
+            <path d="M0 470 C 220 430, 330 540, 560 505 S 880 440, 1000 480" fill="none" stroke="#155e7d" stroke-width="3" opacity=".7"/>
+            <!-- park -->
+            <rect x="648" y="392" width="150" height="96" rx="16" fill="#0e2f22"/>
+            <circle cx="690" cy="425" r="13" fill="#14532d"/><circle cx="735" cy="448" r="17" fill="#14532d"/><circle cx="770" cy="418" r="11" fill="#14532d"/>
+            <text x="723" y="478" text-anchor="middle" font-size="12" fill="#5f8f78">Central Park</text>
+            <!-- road labels -->
+            <text x="30" y="40" font-size="13" fill="#54708c" font-weight="700" letter-spacing="2">RIVERSIDE CITY &mdash; DONATION NETWORK</text>
+            <text x="60" y="585" font-size="12" fill="#3f6d8c">River Ravi</text>
+            <!-- routes + markers injected by JS -->
+            <g id="routeLayer"></g>
+            <g id="markerLayer"></g>
+          </svg>
+          </div>
+          <p class="map-hint">Swipe sideways to explore the full map &middot; tap any marker for details</p>
+          <div class="map-legend">
+            <span><i style="background:#10b981"></i><span id="legDonorCount">Donor (8)</span></span>
+            <span><i class="dia" style="background:#38bdf8"></i><span id="legReceiverCount">Receiver (5)</span></span>
+            <span><i style="background:#f5b544;border-radius:3px"></i>Active route</span>
+            <span><i style="background:#64748b;border-radius:3px"></i>Completed route</span>
+          </div>
+        </div>
+        <div class="panel map-detail" id="mapDetail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== History + DSA ===== -->
+    <section aria-labelledby="histH">
+      <div class="grid-2">
+        <div>
+          <div class="sec-head">
+            <h2 id="histH"><span class="tick"></span>Donation History</h2>
+            <p id="histCount"></p>
+          </div>
+          <div class="panel">
+            <ul class="hist-list" id="histList"></ul>
+          </div>
+        </div>
+        <div>
+          <div class="sec-head">
+            <h2><span class="tick"></span>DSA Under the Hood</h2>
+            <p>C++ implementation</p>
+          </div>
+          <div class="dsa-grid" style="grid-template-columns:1fr;">
+            <div class="dsa"><h3>Linked List <code>O(n)</code></h3><p>Food inventory is a singly linked list of FoodItem nodes &mdash; insert, update and delete without shifting an array.</p></div>
+            <div class="dsa"><h3>Queue &middot; FIFO <code>O(1)</code></h3><p>Donation requests enqueue at the rear and are processed strictly from the front, so the earliest shelter is served first.</p></div>
+            <div class="dsa"><h3>Stack <code>O(1)</code></h3><p>Recent operations are pushed onto a stack, giving the program its undo history; completed donations are recorded the same way.</p></div>
+            <div class="dsa"><h3>Binary Search Tree <code>O(log n)</code></h3><p>Food records are also indexed in a BST keyed by ID, so search-by-ID stays fast as the inventory grows.</p></div>
+            <div class="dsa"><h3>Expiry Sorting <code>O(n log n)</code></h3><p>Items are sorted by days-to-expiry to build the priority order above &mdash; food closest to expiring is donated first.</p></div>
+            <div class="dsa"><h3>Linear Search <code>O(n)</code></h3><p>Category and name searches scan the list &mdash; simple, and honest about its cost on a small inventory.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DSA Demonstration Lab ===== -->
+    <section aria-labelledby="dsaLabH">
+      <div class="sec-head">
+        <h2 id="dsaLabH"><span class="tick"></span>DSA Demonstration Lab</h2>
+        <p>Live visuals on the real demo data &middot; mirrors the C++ implementation</p>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 class="lab-h">Linked List &middot; Food Inventory <code>insert / delete O(n)</code></h3>
+        <p class="lab-p">Every food record is a node in the inventory linked list, in stored order. Add or delete an item in the Food Inventory above and the chain updates here &mdash; the tail node points to NULL, exactly like the C++ list.</p>
+        <div class="ll-wrap" id="llVisual"></div>
+      </div>
+      <div class="grid-even" style="margin-bottom:14px;">
+        <div class="panel">
+          <h3 class="lab-h">Queue &middot; FIFO Requests <code>enqueue / dequeue O(1)</code></h3>
+          <p class="lab-p">New requests join at the REAR; Process Next Request dequeues from the FRONT. This is the live request queue from the panel above.</p>
+          <div class="chip-row" id="queueVisual"></div>
+        </div>
+        <div class="panel">
+          <h3 class="lab-h">Stack &middot; Undo History <code>push / pop O(1)</code></h3>
+          <p class="lab-p">Every change &mdash; add, edit, delete, accept, reject, process &mdash; is pushed onto this stack. Undo pops the most recent change and reverses it, like the C++ undo stack.</p>
+          <div id="stackVisual"></div>
+          <button id="undoBtn" class="ghost-btn" type="button" disabled>Undo last change (pop)</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 class="lab-h">Binary Search Tree &middot; Search by ID <code>O(log n)</code></h3>
+        <p class="lab-p">The same food IDs, inserted into a BST in inventory order. Search an ID to walk the tree: go left when the target is smaller, right when it is larger &mdash; no full scan needed.</p>
+        <div class="dsa-controls">
+          <input id="bstInput" type="number" placeholder="Food ID, e.g. 103" aria-label="Food ID to search in the BST" />
+          <button id="bstBtn" class="solid-btn" type="button">Search BST</button>
+        </div>
+        <div class="bst-scroll"><div id="bstVisual"></div></div>
+        <p class="dsa-result" id="bstResult" aria-live="polite"></p>
+      </div>
+      <div class="grid-even">
+        <div class="panel">
+          <h3 class="lab-h">Merge Sort &middot; Expiry Priority <code>O(n log n)</code></h3>
+          <p class="lab-p">A stable merge sort on days-to-expiry turns the stored list into the priority order used by the Expiry Priority panel &mdash; food closest to expiring is donated first.</p>
+          <div id="sortVisual"></div>
+        </div>
+        <div class="panel">
+          <h3 class="lab-h">Binary Search &middot; Sorted IDs <code>O(log n)</code></h3>
+          <p class="lab-p">On the sorted ID array, each step checks the midpoint and discards half the list. Try an ID and watch the midpoints it checks.</p>
+          <div class="dsa-controls">
+            <input id="bsInput" type="number" placeholder="Food ID, e.g. 106" aria-label="Food ID to binary search" />
+            <button id="bsBtn" class="solid-btn" type="button">Binary Search</button>
+          </div>
+          <div class="chip-row" id="bsVisual"></div>
+          <p class="dsa-result" id="bsResult" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Closing ===== -->
+    <div class="closing">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5 0-8-3.2-8-7.5C4 9.6 6.6 6.4 10 5 11 2.8 13.4 1.6 16.5 1.3c.3 3.4-.6 6.4-2.4 8.6C16.4 11.3 18 13.6 18 16c0 2.9-2.5 5-6 5Z"/><path d="M4 21c1.2-3.4 3.6-6 7-7.5"/></svg>
+      <h2>Every serving saved is a meal shared.</h2>
+      <p>Good food should feed people, not landfills. This system matches surplus to need before the expiry clock runs out &mdash; one donation at a time.</p>
+      <div class="c-stats">
+        <div><b id="closeSaved">35</b><span>servings saved so far</span></div>
+        <div><b id="closeDone">2</b><span>donations completed</span></div>
+        <div><b id="closePartners">13</b><span>partner locations on the map</span></div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      Food Wastage Management System &middot; Data Structures &amp; Algorithms project &middot; C++ core (linked list, queue, stack, BST, sorting) with file-handling storage &mdash; no database.<br/>
+      Map locations are fictional and drawn for demonstration.
+    </footer>
+  </div>
+
+  <!-- ===== Add / View / Edit item modal ===== -->
+  <div class="modal-overlay" id="itemModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Add Food Item</h3>
+      <form id="itemForm" novalidate>
+        <div class="field">
+          <label for="fName">Food name</label>
+          <input id="fName" type="text" placeholder="e.g. Cheese Slices" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fCat">Category</label>
+            <select id="fCat">
+              <option>Cooked</option><option>Bakery</option><option>Vegetables</option>
+              <option>Fruits</option><option>Dairy</option><option>Grains</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fQty">Quantity (servings)</label>
+            <input id="fQty" type="number" min="1" step="1" placeholder="e.g. 25" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fExpiry">Expiry date</label>
+            <input id="fExpiry" type="date" />
+          </div>
+          <div class="field">
+            <label for="fDonor">Donor</label>
+            <input id="fDonor" type="text" placeholder="e.g. Fresh Bakers" />
+          </div>
+        </div>
+        <p class="form-error" id="fError" hidden></p>
+        <p class="form-note" id="fIdNote"></p>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="modalCancel">Cancel</button>
+          <button type="button" class="ghost-btn" id="modalEdit" hidden>Edit item</button>
+          <button type="submit" class="solid-btn" id="modalSave">Save item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Delete confirmation ===== -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal-card small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Delete this item?</h3>
+      <p id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="confirmCancel" type="button">Keep item</button>
+        <button class="danger-btn" id="confirmDelete" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Success toast ===== -->
+  <div id="toast" role="status" aria-live="polite">
+    <svg class="t-check" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18"/>
+      <path d="M12.5 20.5 17.5 25.5 28 14.5"/>
+    </svg>
+    <div><b id="toastTitle">Donation completed</b><span id="toastMsg"></span></div>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+    var TODAY = new Date(2026, 11, 1); // 1 December 2026
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ================= Project data (same records as the C++ program) ================= */
+    var items = [
+      {id:105, name:"Milk Packets",       cat:"Dairy",      qty:20, expiry:"2026-11-29", donor:"Dairy Land"},
+      {id:108, name:"Fruit Salad Cups",   cat:"Fruits",     qty:15, expiry:"2026-12-02", donor:"Healthy Bites"},
+      {id:102, name:"Whole Wheat Bread",  cat:"Bakery",     qty:60, expiry:"2026-12-02", donor:"Fresh Bakers"},
+      {id:101, name:"Vegetable Biryani",  cat:"Cooked",     qty:40, expiry:"2026-12-03", donor:"Al-Noor Restaurant"},
+      {id:106, name:"Chicken Karahi",     cat:"Cooked",     qty:35, expiry:"2026-12-04", donor:"Desi Dastarkhwan"},
+      {id:103, name:"Fresh Tomatoes",     cat:"Vegetables", qty:25, expiry:"2026-12-10", donor:"Green Farm"},
+      {id:104, name:"Mango Juice Packs",  cat:"Fruits",     qty:30, expiry:"2026-12-15", donor:"City Mart"},
+      {id:107, name:"Rice Bags",          cat:"Grains",     qty:50, expiry:"2026-12-20", donor:"Grain House"}
+    ];
+    var requests = [
+      {id:1, receiver:"Edhi Shelter",   foodId:102, foodName:"Whole Wheat Bread", qty:30, status:"pending"},
+      {id:2, receiver:"Dar-ul-Sukun",   foodId:101, foodName:"Vegetable Biryani", qty:20, status:"pending"},
+      {id:3, receiver:"Akhuwat Kitchen",foodId:106, foodName:"Chicken Karahi",    qty:15, status:"pending"}
+    ];
+    var history = [
+      {food:"Vegetable Biryani", qty:25, donor:"Al-Noor Restaurant", receiver:"Edhi Shelter",   dateISO:"2026-12-01"},
+      {food:"Fresh Tomatoes",    qty:10, donor:"Green Farm",         receiver:"Dar-ul-Sukun",   dateISO:"2026-12-01"}
+    ];
+
+    var donors = {
+      "Al-Noor Restaurant":{x:150,y:150, area:"Old Town"},
+      "Fresh Bakers":      {x:330,y:105, area:"Baker Street"},
+      "Green Farm":        {x:835,y:120, area:"Farm District"},
+      "City Mart":         {x:615,y:215, area:"Market Square"},
+      "Dairy Land":        {x:130,y:330, area:"West End"},
+      "Desi Dastarkhwan": {x:455,y:300, area:"Food Street"},
+      "Grain House":       {x:855,y:330, area:"Warehouse Row"},
+      "Healthy Bites":     {x:255,y:225, area:"Garden Block"}
+    };
+    var receivers = {
+      "Edhi Shelter":        {x:520,y:130, area:"North Gate"},
+      "Dar-ul-Sukun":        {x:700,y:330, area:"East Side"},
+      "Akhuwat Kitchen":     {x:320,y:430, area:"South Market"},
+      "SOS Children Village":{x:905,y:215, area:"Hill View"},
+      "Saylani Food Bank":   {x:580,y:425, area:"Central Park Gate"}
+    };
+    var completedRoutes = [
+      {donor:"Al-Noor Restaurant", receiver:"Edhi Shelter"},
+      {donor:"Green Farm",         receiver:"Dar-ul-Sukun"}
+    ];
+
+    /* ================= Persistence (browser storage, demo data only) ================= */
+    var LS_KEY = "shazain-demo-v1";
+    var extraDonors = {};
+    var SEED_JSON = JSON.stringify({items:items, requests:requests, history:history, completedRoutes:completedRoutes});
+    var SEED_DONOR_NAMES = Object.keys(donors);
+    (function restoreSaved(){
+      var s = loadState();
+      if (!s) return;
+      items = s.items; requests = s.requests; history = s.history; completedRoutes = s.completedRoutes;
+      extraDonors = s.extraDonors || {};
+      Object.keys(extraDonors).forEach(function(n){ donors[n] = extraDonors[n]; });
+    })();
+
+    /* ================= Category icons ================= */
+    var ICONS = {
+      Cooked:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M2 11h20M9 7c0-1.5 2-1.5 2-3M14 7c0-1.5 2-1.5 2-3"/></svg>',
+      Bakery:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 1 1 0 8H8a4 4 0 0 1-4-4Z"/><path d="M8 10l2 2M13 10l2 2"/></svg>',
+      Vegetables:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6-2.6-6-6 0-2.8 2-5 4.5-5.6C11.4 6.6 13.6 4.8 17 4c.4 3.2-.5 5.7-2.2 7.4C16.2 12.6 17 14 17 15.6 17 18.6 14.8 21 12 21Z"/><path d="M6 21c1-2.8 3-4.8 5.8-5.8"/></svg>',
+      Fruits:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5c1.2-1 3-1.2 4.3-.2 1.7 1.3 1.9 4 .9 6.4-.9 2.2-2.3 4.3-4 4.3-1 0-1.4-.5-2.4-.5s-1.4.5-2.4.5c-1.7 0-3.1-2.1-4-4.3-1-2.4-.8-5.1.9-6.4 1.3-1 3.1-.8 4.3.2Z"/><path d="M12 8.5c0-2 .9-3.4 2.8-4.2"/></svg>',
+      Dairy:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6M10 2.5V6L8.6 8.2A3 3 0 0 0 8 9.7V20a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V9.7a3 3 0 0 0-.6-1.5L14 6V2.5"/><path d="M8 13.5h8"/></svg>',
+      Grains:'<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8C12 5 10 3 7 2.5c0 3 2 5 5 5.5ZM12 8c0-3 2-5 5-5.5 0 3-2 5-5 5.5ZM12 14c0-3-2-5-5-5.5 0 3 2 5 5 5.5ZM12 14c0-3 2-5 5-5.5 0 3-2 5-5 5.5Z"/></svg>'
+    };
+    function icon(cat, size){ return ICONS[cat] || ICONS.Cooked; }
+
+    /* ================= Helpers ================= */
+    function $(id){ return document.getElementById(id); }
+    function daysLeft(item){
+      var p = item.expiry.split("-");
+      var d = new Date(+p[0], +p[1]-1, +p[2]);
+      return Math.round((d - TODAY) / 86400000);
+    }
+    function freshness(item){
+      var d = daysLeft(item);
+      if (d < 0) return "expired";
+      if (d <= 3) return "soon";
+      return "fresh";
+    }
+    function fmtDate(iso){
+      var p = iso.split("-");
+      var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return (+p[2]) + " " + months[+p[1]-1] + " " + p[0];
+    }
+    function byId(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
+    /* Derived straight from the records, so counters, history and analytics can never disagree */
+    function activeRequests(){ return requests.filter(function(r){ return r.status === "pending" || r.status === "accepted"; }); }
+    function completedCount(){ return history.length; }
+    function savedServings(){ return history.reduce(function(s,h){ return s + h.qty; }, 0); }
+    function moveToEnd(r){ var i = requests.indexOf(r); if (i !== -1){ requests.splice(i, 1); requests.push(r); } }
+    function isRealDate(s){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+      var p = s.split("-");
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return d.getFullYear() === +p[0] && d.getMonth() === +p[1] - 1 && d.getDate() === +p[2];
+    }
+    function loadState(){
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.items) || !Array.isArray(s.requests) || !Array.isArray(s.history)) return null;
+        if (!Array.isArray(s.completedRoutes)) s.completedRoutes = [];
+        if (!s.extraDonors) s.extraDonors = {};
+        return s;
+      } catch (e) { return null; }
+    }
+    function saveState(){
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({items:items, requests:requests, history:history, completedRoutes:completedRoutes, extraDonors:extraDonors}));
+      } catch (e) {}
+    }
+    function snapState(){
+      return JSON.stringify({items:items, requests:requests, history:history, completedRoutes:completedRoutes, extraDonors:extraDonors});
+    }
+    function applySnap(json){
+      var s = JSON.parse(json);
+      items = s.items; requests = s.requests; history = s.history; completedRoutes = s.completedRoutes;
+      extraDonors = s.extraDonors || {};
+      Object.keys(donors).forEach(function(n){ if (SEED_DONOR_NAMES.indexOf(n) === -1 && !extraDonors[n]) delete donors[n]; });
+      Object.keys(extraDonors).forEach(function(n){ donors[n] = extraDonors[n]; });
+    }
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+    function countTo(el, to, suffix){
+      suffix = suffix || "";
+      var from = parseInt(el.getAttribute("data-v") || "0", 10);
+      el.setAttribute("data-v", to);
+      if (reduced || from === to){ el.textContent = to + suffix; return; }
+      var start = null, dur = 700;
+      function step(ts){
+        if (!start) start = ts;
+        var t = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(from + (to - from) * eased) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ================= Stats ================= */
+    function availableServings(){
+      var s = 0; items.forEach(function(it){ if (freshness(it) !== "expired") s += it.qty; }); return s;
+    }
+    function refreshStats(bumpId){
+      countTo($("numItems"), items.length);
+      countTo($("numAvail"), availableServings());
+      countTo($("numPending"), activeRequests().length);
+      countTo($("numDone"), completedCount());
+      countTo($("numSaved"), savedServings());
+      $("closeSaved").textContent = savedServings();
+      $("closeDone").textContent = completedCount();
+      if (bumpId){
+        var card = $(bumpId);
+        card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
+      }
+    }
+
+    /* ================= Inventory table ================= */
+    function renderInventory(flashId){
+      var q = $("invSearch").value.trim().toLowerCase();
+      var cat = $("invCat").value, fr = $("invFresh").value, expDate = $("invExpiry").value;
+      var rows = items.filter(function(it){
+        if (cat && it.cat !== cat) return false;
+        if (fr && freshness(it) !== fr) return false;
+        if (expDate && it.expiry > expDate) return false;
+        if (q){
+          var hay = (it.name + " " + it.donor + " " + it.id + " " + it.cat).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      var html = "";
+      if (!rows.length){
+        html = '<tr class="empty-row"><td colspan="7">No food items match your filters.</td></tr>';
+      }
+      rows.forEach(function(it){
+        var d = daysLeft(it), f = freshness(it);
+        var badge = f === "fresh" ? '<span class="badge fresh">Fresh</span>'
+                  : f === "soon" ? '<span class="badge soon">Expiring Soon</span>'
+                  : '<span class="badge expired">Expired</span>';
+        var days = d < 0 ? '<span class="days over"><b>' + Math.abs(d) + (Math.abs(d)===1?" day":" days") + '</b> overdue</span>'
+                 : d === 0 ? '<span class="days"><b>Expires today</b></span>'
+                 : '<span class="days"><b>' + d + (d===1?" day":" days") + '</b> left</span>';
+        html += '<tr' + (it.id === flashId ? ' class="flash"' : '') + '>'
+          + '<td><div class="food-name"><span class="cat-ico">' + icon(it.cat) + '</span><span>' + esc(it.name)
+          + '<br/><span class="food-id">ID ' + it.id + '</span></span></div></td>'
+          + '<td class="cell-meta" data-l="Category">' + esc(it.cat) + '</td>'
+          + '<td class="cell-meta" data-l="Quantity"><span class="qty">' + it.qty + '</span></td>'
+          + '<td class="cell-meta" data-l="Expiry">' + fmtDate(it.expiry) + '</td>'
+          + '<td class="cell-meta" data-l="Status"><span>' + badge + '<br/>' + days
+          + '<br/><span class="avail">' + (f === "expired" ? "Not available" : (it.qty > 0 ? "Available" : "Out of stock")) + '</span></span></td>'
+          + '<td class="cell-meta donor-cell" data-l="Donor">' + esc(it.donor) + '</td>'
+          + '<td class="cell-meta" data-l="Actions"><span class="row-actions">'
+          + '<button type="button" class="mini-btn" data-act="view" data-id="' + it.id + '">View</button>'
+          + '<button type="button" class="mini-btn" data-act="edit" data-id="' + it.id + '">Edit</button>'
+          + '<button type="button" class="mini-btn danger" data-act="del" data-id="' + it.id + '">Delete</button>'
+          + '</span></td>'
+          + '</tr>';
+      });
+      $("invBody").innerHTML = html;
+    }
+
+    /* ================= Priority list ================= */
+    function renderPriority(){
+      var html = "";
+      mergeSortByExpiry(items).forEach(function(it, i){
+        var d = daysLeft(it), f = freshness(it);
+        var cls = f === "expired" ? "urgent" : (f === "soon" ? "warn" : "");
+        var when = d < 0 ? Math.abs(d) + "d overdue" : d === 0 ? "expires today" : d + "d left";
+        html += '<li class="' + cls + '"><span class="prio-rank">P' + (i+1) + '</span>'
+          + '<span class="p-name">' + esc(it.name) + '<span>ID ' + it.id + ' &middot; ' + esc(it.donor) + '</span></span>'
+          + '<span class="days">' + when + '</span></li>';
+      });
+      $("prioList").innerHTML = html;
+    }
+
+    /* ================= Request queue ================= */
+    function renderQueue(){
+      var act = activeRequests();
+      var html = "";
+      act.forEach(function(r, i){
+        var it = byId(r.foodId);
+        var donorTxt = it ? it.donor : "inventory";
+        var st = r.status === "accepted"
+          ? '<span class="badge fresh">Accepted</span>'
+          : '<span class="badge soon">Pending</span>';
+        html += '<li class="' + (i === 0 ? "next" : "") + '"><span class="q-pos">#' + (i+1) + '</span>'
+          + '<span class="q-body"><b>' + esc(r.receiver) + '</b>'
+          + '<span>requests ' + r.qty + ' servings of ' + esc(r.foodName) + ' (ID ' + r.foodId + ') from ' + esc(donorTxt) + '</span>'
+          + '<span class="q-meta">Req #' + r.id + ' &middot; ' + st + '</span></span>'
+          + (i === 0 ? '<span class="q-tag">Next up</span>' : '')
+          + (r.status === "pending"
+              ? '<span class="q-actions"><button type="button" class="mini-btn" data-req="accept" data-id="' + r.id + '">Accept</button>'
+              + '<button type="button" class="mini-btn danger" data-req="reject" data-id="' + r.id + '">Reject</button></span>'
+              : '')
+          + '</li>';
+      });
+      $("queueList").innerHTML = html;
+      $("queueEmpty").hidden = act.length > 0;
+      $("processBtn").disabled = act.length === 0;
+      $("processBtn").lastChild.textContent = act.length ? " Process Next Request" : " Queue Empty";
+      /* Settled requests: completed and rejected, most recent first */
+      var settled = requests.filter(function(r){ return r.status === "completed" || r.status === "rejected"; });
+      $("settledHead").hidden = settled.length === 0;
+      var sh = "";
+      settled.slice().reverse().forEach(function(r){
+        sh += '<li><span class="badge ' + (r.status === "completed" ? "done" : "expired") + '">'
+          + (r.status === "completed" ? "Completed" : "Rejected") + '</span>'
+          + '<span>Req #' + r.id + ' &middot; ' + esc(r.receiver) + ' &middot; ' + r.qty + ' &times; ' + esc(r.foodName) + '</span></li>';
+      });
+      $("settledList").innerHTML = sh;
+      renderRequestForm();
+    }
+    function renderRequestForm(){
+      var rs = $("reqReceiver"), fs = $("reqFood");
+      var rv = rs.value, fv = fs.value;
+      rs.innerHTML = Object.keys(receivers).map(function(n){ return "<option>" + esc(n) + "</option>"; }).join("");
+      var opts = items.filter(function(it){ return freshness(it) !== "expired" && it.qty > 0; });
+      fs.innerHTML = opts.map(function(it){
+        return '<option value="' + it.id + '">' + esc(it.name) + " (ID " + it.id + ") &middot; " + it.qty + " left</option>";
+      }).join("");
+      if (rv) rs.value = rv;
+      if (fv) fs.value = fv;
+      $("reqAddBtn").disabled = opts.length === 0;
+    }
+
+    /* ================= History ================= */
+    function renderHistory(newFirst){
+      var html = "";
+      history.forEach(function(h, i){
+        html += '<li' + (newFirst && i === 0 ? ' class="new-item"' : '') + '>'
+          + '<span class="hist-check"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'
+          + '<span class="h-body"><b>' + esc(h.food) + ' &rarr; ' + esc(h.receiver) + '</b>'
+          + '<span>from ' + esc(h.donor) + ' &middot; ' + fmtDate(h.dateISO) + '</span></span>'
+          + '<span class="h-qty">' + h.qty + ' servings</span></li>';
+      });
+      $("histList").innerHTML = html;
+      $("histCount").textContent = history.length + " donations recorded";
+    }
+
+    /* ================= Charts ================= */
+    var CATS = ["Cooked","Bakery","Vegetables","Fruits","Dairy","Grains"];
+    function renderCharts(){
+      var totals = {}, max = 0, grand = 0;
+      CATS.forEach(function(c){ totals[c] = 0; });
+      items.forEach(function(it){ totals[it.cat] += it.qty; grand += it.qty; });
+      CATS.forEach(function(c){ if (totals[c] > max) max = totals[c]; });
+      var html = "";
+      CATS.forEach(function(c){
+        html += '<div class="bar-row"><span class="b-label">' + icon(c) + c + '</span>'
+          + '<span class="bar-track"><span class="bar-fill" data-w="' + (max ? Math.round(totals[c] / max * 100) : 0) + '"></span></span>'
+          + '<span class="b-val">' + totals[c] + '</span></div>';
+      });
+      $("catBars").innerHTML = html;
+      $("catTotal").textContent = grand + " servings in stock";
+      requestAnimationFrame(function(){
+        var fills = document.querySelectorAll(".bar-fill");
+        for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute("data-w") + "%";
+      });
+      /* Donut by servings per freshness */
+      var f = {fresh:0, soon:0, expired:0};
+      items.forEach(function(it){ f[freshness(it)] += it.qty; });
+      var C = 2 * Math.PI * 66, total = Math.max(1, f.fresh + f.soon + f.expired);
+      function arc(el, frac, offsetFrac){
+        var len = frac * C;
+        el.setAttribute("stroke-dasharray", Math.max(0, len - 3) + " " + C);
+        el.setAttribute("stroke-dashoffset", -offsetFrac * C);
+      }
+      arc($("arcFresh"), f.fresh / total, 0);
+      arc($("arcSoon"), f.soon / total, f.fresh / total);
+      arc($("arcExp"), f.expired / total, (f.fresh + f.soon) / total);
+      $("donutTotal").textContent = f.fresh + f.soon + f.expired;
+      $("legFresh").textContent = f.fresh;
+      $("legSoon").textContent = f.soon;
+      $("legExp").textContent = f.expired;
+    }
+
+    /* ================= Map ================= */
+    var SVGNS = "http://www.w3.org/2000/svg";
+    function routePath(a, b){
+      var mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 46;
+      return "M " + a.x + " " + a.y + " Q " + mx + " " + my + " " + b.x + " " + b.y;
+    }
+    function renderMap(){
+      var rl = $("routeLayer"); rl.innerHTML = "";
+      completedRoutes.forEach(function(r){
+        var p = document.createElementNS(SVGNS, "path");
+        p.setAttribute("d", routePath(donors[r.donor], receivers[r.receiver]));
+        p.setAttribute("class", "route-line done");
+        p.setAttribute("stroke", "#64748b");
+        rl.appendChild(p);
+      });
+      activeRequests().forEach(function(r){
+        var it = byId(r.foodId);
+        if (!it || !donors[it.donor] || !receivers[r.receiver]) return;
+        var p = document.createElementNS(SVGNS, "path");
+        p.setAttribute("d", routePath(donors[it.donor], receivers[r.receiver]));
+        p.setAttribute("class", "route-line");
+        p.setAttribute("stroke", "#f5b544");
+        rl.appendChild(p);
+      });
+      var ml = $("markerLayer"); ml.innerHTML = "";
+      Object.keys(donors).forEach(function(name){ ml.appendChild(makeMarker(name, donors[name], true)); });
+      Object.keys(receivers).forEach(function(name){ ml.appendChild(makeMarker(name, receivers[name], false)); });
+      $("legDonorCount").textContent = "Donor (" + Object.keys(donors).length + ")";
+      $("legReceiverCount").textContent = "Receiver (" + Object.keys(receivers).length + ")";
+      $("closePartners").textContent = Object.keys(donors).length + Object.keys(receivers).length;
+    }
+    function makeMarker(name, pos, isDonor){
+      var g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", "marker");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", (isDonor ? "Donor: " : "Receiver: ") + name);
+      g.setAttribute("data-name", name);
+      g.setAttribute("data-kind", isDonor ? "donor" : "receiver");
+      var color = isDonor ? "#10b981" : "#38bdf8";
+      var halo = document.createElementNS(SVGNS, "circle");
+      halo.setAttribute("cx", pos.x); halo.setAttribute("cy", pos.y); halo.setAttribute("r", 24);
+      halo.setAttribute("class", "halo"); halo.setAttribute("stroke", color);
+      g.appendChild(halo);
+      if (isDonor){
+        var c = document.createElementNS(SVGNS, "circle");
+        c.setAttribute("cx", pos.x); c.setAttribute("cy", pos.y); c.setAttribute("r", 15);
+        c.setAttribute("fill", "#0b3524"); c.setAttribute("stroke", color); c.setAttribute("stroke-width", "2.5");
+        c.setAttribute("class", "pin-body");
+        g.appendChild(c);
+        var t = document.createElementNS(SVGNS, "text");
+        t.setAttribute("x", pos.x); t.setAttribute("y", pos.y + 5); t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "800"); t.setAttribute("fill", "#34d399");
+        t.textContent = "D";
+        g.appendChild(t);
+      } else {
+        var r = document.createElementNS(SVGNS, "rect");
+        r.setAttribute("x", pos.x - 12); r.setAttribute("y", pos.y - 12);
+        r.setAttribute("width", 24); r.setAttribute("height", 24); r.setAttribute("rx", 5);
+        r.setAttribute("transform", "rotate(45 " + pos.x + " " + pos.y + ")");
+        r.setAttribute("fill", "#0a2a44"); r.setAttribute("stroke", color); r.setAttribute("stroke-width", "2.5");
+        r.setAttribute("class", "pin-body");
+        g.appendChild(r);
+        var t2 = document.createElementNS(SVGNS, "text");
+        t2.setAttribute("x", pos.x); t2.setAttribute("y", pos.y + 5); t2.setAttribute("text-anchor", "middle");
+        t2.setAttribute("font-size", "12"); t2.setAttribute("font-weight", "800"); t2.setAttribute("fill", "#7dd3fc");
+        t2.textContent = "R";
+        g.appendChild(t2);
+      }
+      var label = document.createElementNS(SVGNS, "text");
+      label.setAttribute("x", pos.x); label.setAttribute("y", pos.y + 32); label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "12.5"); label.setAttribute("font-weight", "700"); label.setAttribute("fill", "#cfe6da");
+      label.setAttribute("paint-order", "stroke"); label.setAttribute("stroke", "#081527"); label.setAttribute("stroke-width", "3.5");
+      label.textContent = name;
+      g.appendChild(label);
+      function pick(){ selectMarker(name, isDonor, g); }
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } });
+      return g;
+    }
+    function selectMarker(name, isDonor, el){
+      var all = document.querySelectorAll(".marker");
+      for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+      if (el) el.classList.add("selected");
+      var panel = $("mapDetail"), rows = "", desc = "", typeTxt, typeColor;
+      if (isDonor){
+        typeTxt = "Donor"; typeColor = "#34d399";
+        var mine = items.filter(function(it){ return it.donor === name; });
+        var totalQty = 0; mine.forEach(function(it){ totalQty += it.qty; });
+        desc = name + " supplies surplus food to the network from " + donors[name].area + ".";
+        rows = '<div><span>Location</span><b>' + donors[name].area + '</b></div>'
+             + '<div><span>Items listed</span><b>' + mine.length + '</b></div>'
+             + '<div><span>Servings in stock</span><b>' + totalQty + '</b></div>';
+        mine.forEach(function(it){
+          var d = daysLeft(it);
+          rows += '<div><span>' + esc(it.name) + ' (ID ' + it.id + ')</span><b>' + it.qty + ' servings &middot; ' + (d < 0 ? "expired" : d + "d left") + '</b></div>';
+        });
+      } else {
+        typeTxt = "Receiver"; typeColor = "#7dd3fc";
+        var got = 0; history.forEach(function(h){ if (h.receiver === name) got += h.qty; });
+        var pending = activeRequests().filter(function(r){ return r.receiver === name; });
+        desc = name + " receives donated food for the people it serves, near " + receivers[name].area + ".";
+        rows = '<div><span>Location</span><b>' + receivers[name].area + '</b></div>'
+             + '<div><span>Servings received</span><b>' + got + '</b></div>'
+             + '<div><span>Pending requests</span><b>' + pending.length + '</b></div>';
+        pending.forEach(function(r){
+          rows += '<div><span>Waiting for</span><b>' + r.qty + ' &times; ' + esc(r.foodName) + '</b></div>';
+        });
+      }
+      panel.innerHTML = '<span class="md-type" style="color:' + typeColor + '">' + typeTxt + '</span>'
+        + '<h3>' + esc(name) + '</h3><p>' + esc(desc) + '</p>'
+        + '<div class="md-rows">' + rows + '</div>';
+    }
+
+    /* ================= Process FIFO request ================= */
+    var toastTimer = null;
+    function showToast(title, msg){
+      $("toastTitle").textContent = title;
+      $("toastMsg").textContent = msg;
+      var t = $("toast");
+      t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+    }
+    $("processBtn").addEventListener("click", function(){
+      var act = activeRequests();
+      if (!act.length) return;
+      var req = act[0]; /* FIFO: always the front of the queue */
+      var it = byId(req.foodId);
+      if (!it){
+        req.status = "rejected"; moveToEnd(req);
+        saveState(); renderAll();
+        showToast("Request closed", "Req #" + req.id + " asked for food that is no longer in the inventory.");
+        return;
+      }
+      pushUndo("Processed request #" + req.id + " (" + req.receiver + ")");
+      var give = Math.min(req.qty, it.qty);
+      it.qty -= give;
+      req.status = give > 0 ? "completed" : "rejected";
+      moveToEnd(req);
+      if (give > 0){
+        history.unshift({food: it.name, qty: give, donor: it.donor, receiver: req.receiver, dateISO: "2026-12-01"});
+        completedRoutes.push({donor: it.donor, receiver: req.receiver});
+      }
+      saveState();
+      renderAll();
+      renderHistory(true);
+      if (give > 0){
+        showToast("Donation completed",
+          give + " servings of " + it.name + " delivered to " + req.receiver + ". " + savedServings() + " servings saved in total.");
+      } else {
+        showToast("Request closed", it.name + " is out of stock, so Req #" + req.id + " could not be fulfilled.");
+      }
+    });
+
+    /* ================= Filters ================= */
+    $("invSearch").addEventListener("input", renderInventory);
+    $("invCat").addEventListener("change", renderInventory);
+    $("invFresh").addEventListener("change", renderInventory);
+    $("invExpiry").addEventListener("change", renderInventory);
+
+    /* ================= Monthly analytics (derived from history + stock) ================= */
+    function renderMonthly(){
+      var byMonth = {};
+      history.forEach(function(h){ var k = h.dateISO.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + h.qty; });
+      var nov = byMonth["2026-11"] || 0, dec = byMonth["2026-12"] || 0;
+      var wasted = 0;
+      items.forEach(function(it){ if (freshness(it) === "expired") wasted += it.qty; });
+      var rows = [
+        {label: "Nov 2026 donations", val: nov},
+        {label: "Dec 2026 donations", val: dec},
+        {label: "Expired (wastage)", val: wasted}
+      ];
+      var max = Math.max(1, nov, dec, wasted);
+      $("monthlyBars").innerHTML = rows.map(function(r){
+        return '<div class="bar-row"><span class="b-label">' + r.label + '</span>'
+          + '<span class="bar-track"><span class="bar-fill" data-w="' + Math.round(r.val / max * 100) + '"></span></span>'
+          + '<span class="b-val">' + r.val + '</span></div>';
+      }).join("");
+      $("monthSummary").textContent = completedCount() + " donations completed \u00B7 " + activeRequests().length
+        + " requests pending \u00B7 " + savedServings() + " servings saved";
+      requestAnimationFrame(function(){
+        var fills = $("monthlyBars").querySelectorAll(".bar-fill");
+        for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute("data-w") + "%";
+      });
+    }
+
+    /* ================= DSA Lab: merge sort (stable, by days-to-expiry) ================= */
+    function mergeSortByExpiry(arr){
+      if (arr.length <= 1) return arr.slice();
+      var mid = Math.floor(arr.length / 2);
+      var left = mergeSortByExpiry(arr.slice(0, mid));
+      var right = mergeSortByExpiry(arr.slice(mid));
+      var out = [], i = 0, j = 0;
+      while (i < left.length && j < right.length){
+        if (daysLeft(left[i]) <= daysLeft(right[j])) out.push(left[i++]);
+        else out.push(right[j++]);
+      }
+      return out.concat(left.slice(i)).concat(right.slice(j));
+    }
+
+    /* ================= DSA Lab renders ================= */
+    function renderLinkedList(){
+      if (!items.length){
+        $("llVisual").innerHTML = '<span class="dsa-empty">Inventory is empty \u2014 the list has no nodes (head = NULL).</span>';
+        return;
+      }
+      var html = '<span class="ll-tag">head &rarr;</span>';
+      items.forEach(function(it, i){
+        html += '<span class="ll-node"><b>ID ' + it.id + '</b><span>' + esc(it.name) + '</span></span>';
+        if (i < items.length - 1) html += '<span class="ll-arrow">&rarr;</span>';
+      });
+      html += '<span class="ll-tag">&rarr; tail &rarr; NULL</span>';
+      $("llVisual").innerHTML = html;
+    }
+    function renderQueueVisual(){
+      var act = activeRequests();
+      if (!act.length){
+        $("queueVisual").innerHTML = '<span class="dsa-empty">Queue is empty \u2014 front and rear both point to nothing.</span>';
+        return;
+      }
+      var html = "";
+      act.forEach(function(r, i){
+        var tag = "";
+        if (i === 0 && act.length === 1) tag = "FRONT \u00B7 REAR";
+        else if (i === 0) tag = "FRONT";
+        else if (i === act.length - 1) tag = "REAR";
+        html += '<span class="q-chip">' + (tag ? "<em>" + tag + "</em>" : "")
+          + "<b>" + esc(r.receiver) + "</b><span>" + r.qty + " &times; " + esc(r.foodName) + "</span></span>";
+        if (i < act.length - 1) html += '<span class="ll-arrow">&rarr;</span>';
+      });
+      $("queueVisual").innerHTML = html;
+    }
+    function renderSortVisual(){
+      function chips(list){
+        if (!list.length) return '<span class="dsa-empty">No items.</span>';
+        return list.map(function(it){
+          return '<span class="s-chip"><b>ID ' + it.id + '</b><span>' + daysLeft(it) + 'd</span></span>';
+        }).join('<span class="ll-arrow">&rarr;</span>');
+      }
+      $("sortVisual").innerHTML =
+        '<p class="sort-cap">Stored order (linked list)</p><div class="chip-row">' + chips(items) + '</div>'
+        + '<p class="sort-cap">After merge sort \u00B7 soonest expiry first</p><div class="chip-row">' + chips(mergeSortByExpiry(items)) + '</div>';
+    }
+    var bstPath = [];
+    function buildBST(){
+      var root = null;
+      function ins(node, it){
+        if (!node) return {id: it.id, left: null, right: null};
+        if (it.id < node.id) node.left = ins(node.left, it);
+        else if (it.id > node.id) node.right = ins(node.right, it);
+        return node;
+      }
+      items.forEach(function(it){ root = ins(root, it); });
+      return root;
+    }
+    function renderBST(){
+      var root = buildBST(), wrap = $("bstVisual");
+      if (!root){
+        wrap.innerHTML = '<p class="dsa-empty">Inventory is empty \u2014 the tree has no nodes.</p>';
+        return;
+      }
+      var nodes = [];
+      (function walk(n, d){
+        if (!n) return;
+        walk(n.left, d + 1);
+        n._x = nodes.length; n._d = d; nodes.push(n);
+        walk(n.right, d + 1);
+      })(root, 0);
+      var maxD = 0;
+      nodes.forEach(function(n){ if (n._d > maxD) maxD = n._d; });
+      var dx = 66, dy = 64, W = Math.max(300, nodes.length * dx), H = (maxD + 1) * dy + 8;
+      function px(n){ return n._x * dx + dx / 2; }
+      function py(n){ return n._d * dy + 30; }
+      var edges = "", circles = "";
+      (function draw(n){
+        if (!n) return;
+        [n.left, n.right].forEach(function(c){
+          if (c) edges += '<line x1="' + px(n) + '" y1="' + py(n) + '" x2="' + px(c) + '" y2="' + py(c) + '" stroke="rgba(148,210,189,.35)" stroke-width="2"/>';
+        });
+        var onPath = bstPath.indexOf(n.id) !== -1;
+        circles += '<circle cx="' + px(n) + '" cy="' + py(n) + '" r="19" fill="' + (onPath ? "#10b981" : "#0d2138")
+          + '" stroke="' + (onPath ? "#34d399" : "rgba(148,210,189,.5)") + '" stroke-width="2"/>'
+          + '<text x="' + px(n) + '" y="' + (py(n) + 4) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="'
+          + (onPath ? "#04160e" : "#eaf3ee") + '" font-family="JetBrains Mono, monospace">' + n.id + '</text>';
+        draw(n.left); draw(n.right);
+      })(root);
+      wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="min-width:' + Math.min(W, 520) + 'px" role="img" aria-label="Binary search tree of food IDs">' + edges + circles + '</svg>';
+    }
+    var bsState = null;
+    function renderBS(){
+      var ids = items.map(function(it){ return it.id; }).sort(function(a, b){ return a - b; });
+      if (!ids.length){
+        $("bsVisual").innerHTML = '<span class="dsa-empty">No items.</span>';
+        return;
+      }
+      $("bsVisual").innerHTML = ids.map(function(id, i){
+        var cls = "bs-chip";
+        if (bsState){
+          if (bsState.found === i) cls += " found";
+          else if (bsState.mids.indexOf(i) !== -1) cls += " mid";
+        }
+        return '<span class="' + cls + '">' + id + '</span>';
+      }).join("");
+    }
+    $("bstBtn").addEventListener("click", function(){
+      var target = parseInt($("bstInput").value, 10), res = $("bstResult");
+      if (isNaN(target)){ res.textContent = "Type a food ID first, e.g. 103."; return; }
+      var node = buildBST(), path = [];
+      while (node){
+        path.push(node.id);
+        if (target === node.id) break;
+        node = target < node.id ? node.left : node.right;
+      }
+      bstPath = path;
+      renderBST();
+      var found = path.length > 0 && path[path.length - 1] === target;
+      res.textContent = found
+        ? "Path: " + path.join(" \u2192 ") + " \u00B7 found ID " + target + " in " + path.length + " comparison" + (path.length === 1 ? "" : "s") + " \u2014 the BST only visits one path down the tree."
+        : "Path: " + path.join(" \u2192 ") + " \u00B7 ID " + target + " is not in the inventory (" + path.length + " comparisons).";
+    });
+    $("bsBtn").addEventListener("click", function(){
+      var target = parseInt($("bsInput").value, 10), res = $("bsResult");
+      if (isNaN(target)){ res.textContent = "Type a food ID first, e.g. 106."; return; }
+      var ids = items.map(function(it){ return it.id; }).sort(function(a, b){ return a - b; });
+      var lo = 0, hi = ids.length - 1, mids = [], tried = [], found = -1;
+      while (lo <= hi){
+        var mid = Math.floor((lo + hi) / 2);
+        mids.push(mid); tried.push(ids[mid]);
+        if (ids[mid] === target){ found = mid; break; }
+        if (ids[mid] < target) lo = mid + 1; else hi = mid - 1;
+      }
+      bsState = {mids: mids, found: found};
+      renderBS();
+      res.textContent = found !== -1
+        ? "Midpoints checked: " + tried.join(" \u2192 ") + " \u00B7 found ID " + target + " in " + tried.length + " step" + (tried.length === 1 ? "" : "s") + "."
+        : "Midpoints checked: " + tried.join(" \u2192 ") + " \u00B7 ID " + target + " not found (" + tried.length + " steps).";
+    });
+
+    /* ================= Undo stack (mirrors the C++ stack) ================= */
+    var undoStack = [];
+    function renderStack(){
+      var box = $("stackVisual");
+      if (!undoStack.length){
+        box.innerHTML = '<p class="dsa-empty">Stack is empty. Add, edit, delete, accept, reject or process something \u2014 each change is pushed here.</p>';
+      } else {
+        var html = '<div class="stack-list">';
+        for (var i = undoStack.length - 1; i >= 0; i--){
+          html += '<div class="stack-item' + (i === undoStack.length - 1 ? " top" : "") + '">'
+            + (i === undoStack.length - 1 ? "<em>TOP</em>" : "") + esc(undoStack[i].label) + '</div>';
+        }
+        box.innerHTML = html + '</div>';
+      }
+      $("undoBtn").disabled = undoStack.length === 0;
+    }
+    function pushUndo(label){
+      undoStack.push({label: label, snap: snapState()});
+      if (undoStack.length > 25) undoStack.shift();
+      renderStack();
+    }
+    $("undoBtn").addEventListener("click", function(){
+      var u = undoStack.pop();
+      if (!u) return;
+      applySnap(u.snap);
+      saveState();
+      renderAll();
+      renderStack();
+      showToast("Change undone", "Popped from the stack: " + u.label + ".");
+    });
+
+    /* ================= Render everything (single sync point) ================= */
+    function renderAll(){
+      bsState = null; bstPath = [];
+      if ($("bstResult")) $("bstResult").textContent = "";
+      if ($("bsResult")) $("bsResult").textContent = "";
+      refreshStats();
+      renderInventory();
+      renderPriority();
+      renderQueue();
+      renderHistory(false);
+      renderCharts();
+      renderMonthly();
+      renderMap();
+      renderLinkedList();
+      renderQueueVisual();
+      renderSortVisual();
+      renderBST();
+      renderBS();
+    }
+
+    /* ================= Reset demo data ================= */
+    function resetDemo(){
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      var s = JSON.parse(SEED_JSON);
+      items = s.items; requests = s.requests; history = s.history; completedRoutes = s.completedRoutes;
+      extraDonors = {};
+      Object.keys(donors).forEach(function(n){ if (SEED_DONOR_NAMES.indexOf(n) === -1) delete donors[n]; });
+      undoStack = [];
+      renderAll();
+      renderStack();
+      showToast("Demo data reset", "The original sample records have been restored.");
+    }
+    $("resetBtn").addEventListener("click", resetDemo);
+
+    /* ================= Inventory CRUD ================= */
+    var SPARE_SPOTS = [{x:470,y:64},{x:60,y:180},{x:940,y:90},{x:880,y:430},{x:120,y:90},{x:700,y:70}];
+    function ensureDonor(name){
+      if (donors[name]) return;
+      var pos = SPARE_SPOTS[Object.keys(extraDonors).length % SPARE_SPOTS.length];
+      donors[name] = pos;
+      extraDonors[name] = pos;
+    }
+    var modalMode = "add", editingId = null;
+    function setModalEditable(on){
+      ["fName","fCat","fQty","fExpiry","fDonor"].forEach(function(id){ $(id).disabled = !on; });
+      $("modalSave").hidden = !on;
+      $("modalEdit").hidden = on;
+    }
+    function openItemModal(mode, item){
+      modalMode = mode;
+      editingId = item ? item.id : null;
+      $("fError").hidden = true;
+      if (item){
+        $("fName").value = item.name;
+        $("fCat").value = item.cat;
+        $("fQty").value = item.qty;
+        $("fExpiry").value = item.expiry;
+        $("fDonor").value = item.donor;
+        $("modalTitle").textContent = (mode === "view" ? "Food Item \u00B7 ID " : "Edit Food Item \u00B7 ID ") + item.id;
+        $("fIdNote").textContent = "ID " + item.id + " \u00B7 " + esc(item.cat) + " \u00B7 " + (freshness(item) === "expired" ? "expired, not available for donation" : "available for donation") + ".";
+      } else {
+        $("itemForm").reset();
+        var nid = items.reduce(function(m, it){ return Math.max(m, it.id); }, 100) + 1;
+        $("modalTitle").textContent = "Add Food Item";
+        $("fIdNote").textContent = "New ID " + nid + " will be assigned automatically, like the C++ program does.";
+      }
+      setModalEditable(mode !== "view");
+      $("itemModal").hidden = false;
+    }
+    function closeItemModal(){ $("itemModal").hidden = true; }
+    $("addItemBtn").addEventListener("click", function(){ openItemModal("add", null); });
+    $("modalCancel").addEventListener("click", closeItemModal);
+    $("modalEdit").addEventListener("click", function(){
+      modalMode = "edit";
+      setModalEditable(true);
+      $("modalTitle").textContent = "Edit Food Item \u00B7 ID " + editingId;
+    });
+    $("itemModal").addEventListener("click", function(e){ if (e.target === this) closeItemModal(); });
+    $("itemForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var err = $("fError");
+      function fail(m){ err.textContent = m; err.hidden = false; }
+      var name = $("fName").value.trim(), cat = $("fCat").value,
+          qty = parseInt($("fQty").value, 10), expiry = $("fExpiry").value.trim(),
+          donor = $("fDonor").value.trim();
+      if (!name) return fail("Food name cannot be empty.");
+      if (isNaN(qty) || qty < 1) return fail("Quantity must be a whole number greater than 0.");
+      if (!isRealDate(expiry)) return fail("Expiry must be a real date in YYYY-MM-DD format.");
+      if (!donor) return fail("Donor name cannot be empty.");
+      ensureDonor(donor);
+      if (modalMode === "add"){
+        var nid = items.reduce(function(m, it){ return Math.max(m, it.id); }, 100) + 1;
+        pushUndo("Added " + name + " (ID " + nid + ")");
+        items.push({id: nid, name: name, cat: cat, qty: qty, expiry: expiry, donor: donor});
+        saveState();
+        closeItemModal();
+        renderAll();
+        showToast("Food item added", name + " (ID " + nid + ") was appended to the inventory linked list.");
+      } else {
+        var it = byId(editingId);
+        if (!it){ closeItemModal(); return; }
+        pushUndo("Edited " + it.name + " (ID " + it.id + ")");
+        it.name = name; it.cat = cat; it.qty = qty; it.expiry = expiry; it.donor = donor;
+        saveState();
+        closeItemModal();
+        renderAll();
+        showToast("Food item updated", name + " (ID " + it.id + ") now has " + qty + " servings, expiring " + fmtDate(expiry) + ".");
+      }
+    });
+    var deletingId = null;
+    $("invBody").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!b) return;
+      var it = byId(+b.getAttribute("data-id"));
+      if (!it) return;
+      var act = b.getAttribute("data-act");
+      if (act === "view") openItemModal("view", it);
+      else if (act === "edit") openItemModal("edit", it);
+      else if (act === "del"){
+        var busy = activeRequests().some(function(r){ return r.foodId === it.id; });
+        if (busy){
+          showToast("Cannot delete yet", it.name + " has active requests in the queue. Reject or process them first.");
+          return;
+        }
+        deletingId = it.id;
+        $("confirmText").textContent = it.name + " (ID " + it.id + ", " + it.qty + " servings from " + it.donor + ") will be removed from the inventory linked list.";
+        $("confirmModal").hidden = false;
+      }
+    });
+    $("confirmCancel").addEventListener("click", function(){ $("confirmModal").hidden = true; });
+    $("confirmModal").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
+    $("confirmDelete").addEventListener("click", function(){
+      var it = byId(deletingId);
+      $("confirmModal").hidden = true;
+      if (!it) return;
+      pushUndo("Deleted " + it.name + " (ID " + it.id + ")");
+      items.splice(items.indexOf(it), 1);
+      saveState();
+      renderAll();
+      showToast("Food item deleted", it.name + " (ID " + it.id + ") was removed from the inventory.");
+    });
+
+    /* ================= Request management: accept / reject / enqueue ================= */
+    $("queueList").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-req]") : null;
+      if (!b) return;
+      var r = null;
+      requests.forEach(function(x){ if (x.id === +b.getAttribute("data-id")) r = x; });
+      if (!r || r.status !== "pending") return;
+      if (b.getAttribute("data-req") === "accept"){
+        pushUndo("Accepted request #" + r.id + " (" + r.receiver + ")");
+        r.status = "accepted";
+        saveState();
+        renderAll();
+        showToast("Request accepted", "Req #" + r.id + " \u00B7 " + r.receiver + " is accepted and keeps its place in the FIFO queue.");
+      } else {
+        pushUndo("Rejected request #" + r.id + " (" + r.receiver + ")");
+        r.status = "rejected";
+        moveToEnd(r);
+        saveState();
+        renderAll();
+        showToast("Request rejected", "Req #" + r.id + " \u00B7 " + r.receiver + " was rejected and removed from the queue.");
+      }
+    });
+    $("reqAddBtn").addEventListener("click", function(){
+      var err = $("reqError");
+      err.hidden = true;
+      function fail(m){ err.textContent = m; err.hidden = false; }
+      var recv = $("reqReceiver").value;
+      var it = byId(parseInt($("reqFood").value, 10));
+      var qty = parseInt($("reqQty").value, 10);
+      if (!it) return fail("No donatable food item is available right now.");
+      if (isNaN(qty) || qty < 1) return fail("Quantity must be a whole number greater than 0.");
+      if (qty > it.qty) return fail("Only " + it.qty + " servings of " + it.name + " are in stock.");
+      pushUndo("Added request for " + recv);
+      var nid = requests.reduce(function(m, r){ return Math.max(m, r.id); }, 0) + 1;
+      requests.push({id: nid, receiver: recv, foodId: it.id, foodName: it.name, qty: qty, status: "pending"});
+      saveState();
+      renderAll();
+      $("reqQty").value = "";
+      showToast("Request added", recv + " joined the back of the queue for " + qty + " servings of " + it.name + ".");
+    });
+
+    /* ================= Workflow animation ================= */
+    var flowMsgs = [
+      "<b>Step 1 &middot; Donor:</b> a restaurant, bakery or farm lists today's surplus food.",
+      "<b>Step 2 &middot; Registration:</b> the item is added to the inventory with quantity and expiry date.",
+      "<b>Step 3 &middot; Request:</b> a shelter's request joins the back of the FIFO queue.",
+      "<b>Step 4 &middot; Receiver:</b> the front request is processed and the food is delivered."
+    ];
+    var flowTimer = null;
+    function runFlow(){
+      var steps = document.querySelectorAll(".flow-step");
+      var idx = 0;
+      function tick(){
+        steps.forEach(function(s, i){
+          s.classList.toggle("active", i === idx);
+          s.classList.toggle("done", i < idx);
+        });
+        $("flowNote").innerHTML = flowMsgs[idx];
+        idx = (idx + 1) % (steps.length + 1);
+        if (idx === steps.length){
+          steps.forEach(function(s){ s.classList.add("done"); s.classList.remove("active"); });
+        }
+      }
+      tick();
+      if (!reduced) flowTimer = setInterval(tick, 2100);
+    }
+
+    /* ================= Intro ================= */
+    (function intro(){
+      var field = $("leafField");
+      var leafSVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21c-5 0-8-3.2-8-7.5C4 9.6 6.6 6.4 10 5 11 2.8 13.4 1.6 16.5 1.3c.3 3.4-.6 6.4-2.4 8.6C16.4 11.3 18 13.6 18 16c0 2.9-2.5 5-6 5Z"/></svg>';
+      if (!reduced){
+        for (var i = 0; i < 8; i++){
+          var s = document.createElement("span");
+          s.className = "leaf";
+          s.innerHTML = leafSVG;
+          s.style.left = (Math.random() * 96) + "%";
+          s.style.animationDuration = (5 + Math.random() * 6) + "s";
+          s.style.animationDelay = (Math.random() * 5) + "s";
+          s.style.transform = "scale(" + (0.6 + Math.random() * 0.9) + ")";
+          field.appendChild(s);
+        }
+      }
+      var dismissed = false;
+      function dismiss(){
+        if (dismissed) return;
+        dismissed = true;
+        $("intro").classList.add("done");
+      }
+      $("enterBtn").addEventListener("click", dismiss);
+      setTimeout(dismiss, 2600);
+    })();
+
+    /* ================= Initial render ================= */
+    renderAll();
+    renderStack();
+    selectMarker("Fresh Bakers", true, document.querySelector('.marker[data-name="Fresh Bakers"]'));
+    runFlow();
+  })();
+  </script>
+</body>
+</html>
