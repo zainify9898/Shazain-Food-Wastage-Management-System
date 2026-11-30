@@ -1,7 +1,8 @@
 // ============================================================
 // Algorithms.h — Sorting + Searching over food records
 //   Merge Sort (by expiry) ......... O(n log n) time, O(n) space
-//   Priority Sort (expiry + qty) ... O(n log n) via merge sort
+//   Merge Sort (by priority) ....... O(n log n) — same idea, score order
+//   Merge Sort (by ID) ............. O(n log n) — feeds Binary Search
 //   Linear Search (by category) .... O(n)
 //   Binary Search (by ID) .......... O(log n) — needs ID-sorted data
 // Expiry is "YYYY-MM-DD", so string comparison == date comparison.
@@ -14,7 +15,6 @@
 #include "FoodItem.h"
 #include <vector>
 #include <string>
-#include <algorithm>
 
 // ---- date helpers (no external libraries) --------------------
 // Days from 2026-12-01 (project "today") to the given date.
@@ -66,16 +66,52 @@ static void mergeSortByExpiry(std::vector<FoodItem>& a, int l, int r) {
 }
 
 // ---- Priority sort: soonest expiry first, larger qty first ----
-// Uses the same merge-sort idea via std::sort with a comparator
-// (introsort, O(n log n) average). Lower score = higher priority.
+// Merge sort by priority score (stable, O(n log n)).
+// Lower score = higher priority. Hand-written merge sort, no
+// <algorithm> needed — same pattern as mergeSortByExpiry.
 static int priorityScore(const FoodItem& f) {
     return daysToExpiry(f.expiry) * 100 - f.quantity;
 }
 
+static void mergeByPriority(std::vector<FoodItem>& a, int l, int m, int r) {
+    std::vector<FoodItem> L(a.begin() + l, a.begin() + m + 1);
+    std::vector<FoodItem> R(a.begin() + m + 1, a.begin() + r + 1);
+    int i = 0, j = 0, k = l;
+    while (i < (int)L.size() && j < (int)R.size())
+        a[k++] = (priorityScore(L[i]) <= priorityScore(R[j])) ? L[i++] : R[j++];
+    while (i < (int)L.size()) a[k++] = L[i++];
+    while (j < (int)R.size()) a[k++] = R[j++];
+}
+
+static void mergeSortByPriority(std::vector<FoodItem>& a, int l, int r) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSortByPriority(a, l, m);
+    mergeSortByPriority(a, m + 1, r);
+    mergeByPriority(a, l, m, r);
+}
+
 static void sortByPriority(std::vector<FoodItem>& v) {
-    std::sort(v.begin(), v.end(), [](const FoodItem& a, const FoodItem& b) {
-        return priorityScore(a) < priorityScore(b);
-    });
+    if (!v.empty()) mergeSortByPriority(v, 0, (int)v.size() - 1);
+}
+
+// ---- Merge Sort by ID (feeds Binary Search) — O(n log n) -------
+static void mergeById(std::vector<FoodItem>& a, int l, int m, int r) {
+    std::vector<FoodItem> L(a.begin() + l, a.begin() + m + 1);
+    std::vector<FoodItem> R(a.begin() + m + 1, a.begin() + r + 1);
+    int i = 0, j = 0, k = l;
+    while (i < (int)L.size() && j < (int)R.size())
+        a[k++] = (L[i].id <= R[j].id) ? L[i++] : R[j++];
+    while (i < (int)L.size()) a[k++] = L[i++];
+    while (j < (int)R.size()) a[k++] = R[j++];
+}
+
+static void mergeSortById(std::vector<FoodItem>& a, int l, int r) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSortById(a, l, m);
+    mergeSortById(a, m + 1, r);
+    mergeById(a, l, m, r);
 }
 
 // ---- Linear Search by category — O(n) -------------------------

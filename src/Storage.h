@@ -6,8 +6,11 @@
 //   food_data.txt ..... inventory (id|name|category|qty|expiry|donor|status)
 //   donors.txt ........ donor name | type | city
 //   receivers.txt ..... receiver name | type | city
-//   requests.txt ...... requestId|receiver|foodId|quantity
-//   history.txt ....... completed donations log
+//   requests.txt ...... requestId|receiver|foodId|quantity|status
+//                         (status: Pending | Accepted; old 4-field lines
+//                          load as Pending)
+//   history.txt ....... completed donations log (with date)
+//   rejected.txt ...... rejected requests log (with date)
 // ============================================================
 #ifndef STORAGE_H
 #define STORAGE_H
@@ -16,15 +19,18 @@
 #include "Inventory.h"
 #include "DonationQueue.h"
 #include <fstream>
-#include <sstream>
 #include <vector>
 #include <string>
 
+// Split one line on '|' by hand — no <sstream> needed.
 static std::vector<std::string> splitLine(const std::string& line, char delim = '|') {
     std::vector<std::string> parts;
-    std::stringstream ss(line);
-    std::string token;
-    while (std::getline(ss, token, delim)) parts.push_back(token);
+    std::string cur;
+    for (char ch : line) {
+        if (ch == delim) { parts.push_back(cur); cur.clear(); }
+        else cur += ch;
+    }
+    parts.push_back(cur);
     return parts;
 }
 
@@ -53,12 +59,44 @@ public:
                 << f.status << '\n';
     }
 
-    // Append one completed donation to history.txt — O(1)
+    // Save the whole request queue (with statuses) — O(n).
+    // Called on exit so Accept/Reject decisions survive a restart.
+    static void saveRequests(const DonationQueue& q, const std::string& file) {
+        std::ofstream out(file);
+        for (const auto& r : q.toVector())
+            out << r.requestId << '|' << r.receiver << '|' << r.foodId << '|'
+                << r.quantity << '|' << r.status << '\n';
+    }
+
+    // Append one completed donation to history.txt — O(1).
+    // The date is the project's fixed "today" (1 Dec 2026, same date
+    // the expiry/priority maths uses) so monthly stats can group by it.
     static void logDonation(const DonationRequest& r, const std::string& foodName,
                             const std::string& file) {
         std::ofstream out(file, std::ios::app);
         out << "Request " << r.requestId << ": " << r.quantity << " x " << foodName
-            << " -> " << r.receiver << " (COMPLETED)\n";
+            << " -> " << r.receiver << " (COMPLETED) [2026-12-01]\n";
+    }
+
+    // Append one rejected request to rejected.txt — O(1)
+    static void logRejected(const DonationRequest& r, const std::string& foodName,
+                            const std::string& file) {
+        std::ofstream out(file, std::ios::app);
+        out << "Request " << r.requestId << ": " << r.quantity << " x " << foodName
+            << " -> " << r.receiver << " (REJECTED) [2026-12-01]\n";
+    }
+
+    // Remove the last history line for a request (undo of a donation) — O(n)
+    static void removeLastDonation(int requestId, const std::string& file) {
+        auto lines = readLines(file);
+        for (int i = (int)lines.size() - 1; i >= 0; --i) {
+            if (lines[i].rfind("Request " + std::to_string(requestId) + ":", 0) == 0) {
+                lines.erase(lines.begin() + i);
+                break;
+            }
+        }
+        std::ofstream out(file);
+        for (const auto& l : lines) out << l << '\n';
     }
 
     // Read a whole text file into lines (donors / receivers / history)
