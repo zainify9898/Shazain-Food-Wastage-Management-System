@@ -1,0 +1,8 @@
+101|Vegetable Biryani|Cooked|40|2026-12-03|Al-Noor Restaurant|Available
+102|Whole Wheat Bread|Bakery|60|2026-12-02|Fresh Bakers|Available
+103|Fresh Tomatoes|Vegetables|25|2026-12-10|Green Farm|Available
+104|Mango Juice Packs|Fruits|30|2026-12-15|City Mart|Available
+105|Milk Packets|Dairy|20|2026-11-29|Dairy Land|Available
+106|Chicken Karahi|Cooked|35|2026-12-04|Desi Dastarkhwan|Available
+107|Rice Bags|Grains|50|2026-12-20|Grain House|Available
+108|Fruit Salad Cups|Fruits|15|2026-12-02|Healthy Bites|Available
