@@ -63,11 +63,15 @@ prints both results, so the viva can show they agree.
 
 Merge Sort by expiry performs about `n·log₂n = 8 × 3 = 24` comparisons.
 BST search for ID 102 takes at most 3–4 comparisons (tree height ≈
-log₂8 = 3) instead of up to 8 in the linked list. Priority scores:
-Milk Packets −200 (expired, most urgent), Fruit Salad Cups 85,
-Bread 40, Biryani 160, Karahi 265, Tomatoes 875, Juice 1370,
-Rice 1950 — so the priority list is 105, 108, 102, 101, 106, 103,
-104, 107. This exact order appears in `Sample_Output.txt`.
+log₂8 = 3) instead of up to 8 in the linked list. Priority scores
+(daysLeft × 100 − quantity): Milk Packets −220 (expired, most urgent),
+Bread 40, Fruit Salad Cups 85, Biryani 160, Karahi 265, Tomatoes 875,
+Juice 1370, Rice 1850 — so the priority list is 105, 102, 108, 101,
+106, 103, 104, 107. (Note: plain expiry order is 105, 108, 102, … —
+Bread and Fruit Salad both expire in 1 day, and a stable expiry sort
+keeps them in list order. The priority score breaks that tie in
+Bread's favour: 60 servings at risk beat 15.) This exact order appears
+in `Sample_Output.txt`.
 
 ## 4. Common Viva Questions (with short answers)
 
@@ -85,3 +89,51 @@ Rice 1950 — so the priority list is 105, 108, 102, 101, 106, 103,
   every step: log₂(8) = 3 comparisons vs up to 8.
 - *Why no database?* Project requirement — text files + file handling
   are enough for 8–100 records and keep the project dependency-free.
+
+## 5. Final Improvements (v2) — what changed and why
+
+- **BST delete (FoodBST.h):** `remove(id)` is a standard BST delete — O(log n)
+  average, O(n) worst. Leaf: drop it. One child: link the child up. Two
+  children: replace with the inorder successor (smallest in the right
+  subtree) and delete the successor. Delete (menu 16) removes from BOTH the
+  linked list and the BST, so a deleted ID can never be found again.
+- **Undo is now exact (main.cpp, option 10):** every operation stores a
+  snapshot of the record BEFORE the change. ADD undo removes from list +
+  BST; DELETE undo re-inserts into both; EDIT undo restores the snapshot;
+  DONATE undo restores the quantity AND removes that donation's history
+  line, so completed/saved counters stay truthful.
+- **Request lifecycle (DonationQueue.h):** each request carries a status —
+  Pending → Accepted → Completed (FIFO, option 9) or Pending → Rejected
+  (option 17, logged in `data/rejected.txt`). Statuses persist in
+  `requests.txt`, saved on exit. Rejected requests never enter history.txt,
+  so they are never counted as completed.
+- **Input validation (main.cpp):** quantity must be > 0; expiry must be a
+  real calendar date (YYYY-MM-DD, leap years handled); category must be one
+  of the six tracked categories; a request is refused if the food ID does
+  not exist or the quantity exceeds what is available. Invalid input is
+  re-asked, never stored.
+- **Monthly statistics (option 13):** history entries carry a [YYYY-MM-DD]
+  date, so the dashboard groups donations by month (December 2026: 2
+  donations, 35 servings saved at start) and reports food wasted as the
+  servings of expired items (20 servings of Milk Packets).
+
+## 6. Delivery Routing — Graph + Dijkstra (v3)
+
+The delivery network is a weighted undirected graph of 6 places
+(University Canteen, Bakery, Restaurant, Community Center, Food Bank,
+Shelter) stored as an adjacency matrix; 0 means "no direct road".
+Dijkstra's algorithm finds the cheapest route: repeatedly settle the
+unvisited place with the smallest known distance (greedy choice), then
+relax its roads. With N = 6 the simple O(N²) version is used (no heap
+needed at this size). Verified: Canteen → Shelter = 13 km via
+Restaurant → Bakery → Community Center → Food Bank. Complexity O(N²);
+with a binary heap it would be O((N+E) log N).
+
+## 7. Category Index — BST keyed by name (v3)
+
+FoodBST.h is keyed by numeric ID; CategoryBST.h is keyed by category
+NAME (a string). In-order traversal prints categories alphabetically
+for free, each node counting its items: Bakery 1, Cooked 2, Dairy 1,
+Fruits 2, Grains 1, Vegetables 1. Insert O(log n) average. The tree is
+rebuilt from the inventory on every view, so counts stay exact after
+any add / edit / delete.
