@@ -35,6 +35,8 @@ Restaurants, bakeries and farms donate surplus food before it expires. Shelters 
 | Queue (FIFO) | Donation requests | Enqueue / dequeue O(1) |
 | Stack (LIFO) | Undo history | Push / pop O(1) |
 | Binary Search Tree | Food search by ID | O(log n) average |
+| Category BST | Categories A-Z with item counts | O(log n) average |
+| Graph + Dijkstra | Shortest delivery route (6 places) | O(N²) |
 | Merge Sort | Expiry-based sorting | O(n log n) |
 | Linear Search | Search by category | O(n) |
 | Binary Search | Search by ID on sorted data | O(log n) |
@@ -52,6 +54,8 @@ Shazain_Food_Wastage_Management_System/
 │   ├── DonationQueue.h   # FIFO queue
 │   ├── UndoStack.h       # LIFO undo stack
 │   ├── FoodBST.h         # Binary search tree
+│   ├── CategoryBST.h     # BST keyed by category name (A-Z + counts)
+│   ├── DeliveryGraph.h   # Road network + Dijkstra shortest route
 │   ├── Algorithms.h      # Merge sort, searches, date maths
 │   └── Storage.h         # Text-file persistence
 ├── data/                 # Seed data (text files, no database)
@@ -88,7 +92,7 @@ No libraries to install. No database to set up. Run from the project root folder
 ## Verified results
 
 - Compiles with `g++ -std=c++17 -Wall -Wextra`: **0 errors, 0 warnings**
-- Sample data: 8 items, 275 servings; priority order `105, 108, 102, 101, 106, 103, 104, 107`
+- Sample data: 8 items, 275 servings; priority order (by score = daysLeft × 100 − quantity) `105, 102, 108, 101, 106, 103, 104, 107`
 - Scripted demo (see `Sample_Output.txt`): validation rejects bad input, Edit/Delete/Undo work, FIFO donates 30 bread → Edhi Shelter, final dashboard shows pending 1, completed 3, saved 65, rejected 1
 - Dashboard: working FIFO button (saved 35 → 65 → 85), DSA lab, monthly charts, mobile responsive
 

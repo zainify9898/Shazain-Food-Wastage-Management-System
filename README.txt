@@ -16,7 +16,9 @@ DATA STRUCTURES USED (all genuinely implemented, no fakes)
   Linked List .... Food inventory (add / delete / view) — Inventory.h
   Queue (FIFO) ... Donation requests — DonationQueue.h
   Stack (LIFO) ... Undo history / recent operations — UndoStack.h
-  BST ............ Search food by ID in O(log n) — FoodBST.h
+  BST ............ Search food by ID in O(log n), delete in O(log n) — FoodBST.h
+  Category BST ... Categories A-Z with item counts — CategoryBST.h
+  Graph + Dijkstra  Shortest delivery route, O(N^2) — DeliveryGraph.h
   Merge Sort ..... Sort by expiry date, O(n log n) — Algorithms.h
   Priority Sort .. Soonest expiry + largest quantity first
   Linear Search .. Search by category, O(n)
@@ -35,6 +37,8 @@ FOLDER STRUCTURE
     DonationQueue.h .. FIFO queue of donation requests
     UndoStack.h ...... LIFO undo stack
     FoodBST.h ........ Binary search tree keyed by food ID
+    CategoryBST.h .... BST keyed by category name (A-Z + counts)
+    DeliveryGraph.h .. Road network + Dijkstra shortest route
     Algorithms.h ..... Merge sort, priority sort, linear + binary search,
                        date maths, freshness labels
     Storage.h ........ Text-file load / save (no SQL, no database)
@@ -42,8 +46,9 @@ FOLDER STRUCTURE
     food_data.txt .... 8 food records (id|name|category|qty|expiry|donor|status)
     donors.txt ....... 8 donors (name|type|city)
     receivers.txt .... 5 receivers (name|type|city)
-    requests.txt ..... 3 pending requests (reqId|receiver|foodId|qty)
-    history.txt ...... Completed donations log
+    requests.txt ..... 3 pending requests (reqId|receiver|foodId|qty|status)
+    history.txt ...... Completed donations log (with date)
+    rejected.txt ..... Rejected requests log (with date)
   docs/
     DSA_Complexity_Guide.md ... Algorithms + time complexity
     VIVA_GUIDE.md ............. Step-by-step viva demonstration
@@ -66,10 +71,59 @@ HOW TO RUN (any device with a C++ compiler)
 
   No libraries to install. No database to set up. Just compile
   and run from the project folder (the program reads data/ on start
-  and saves food_data.txt + history.txt on exit).
+  and saves food_data.txt + requests.txt on exit; history.txt and
+  rejected.txt are appended to as donations are processed).
 
   NOTE: run from the project root folder, NOT from inside src/,
   because data files live in data/ relative to the project root.
+
+MENU (all 17 options)
+---------------------
+   1 Add Food Item .............. validated (see below)
+   2 View Inventory ............. linked-list order
+   3 Sort by Expiry ............. Merge Sort, O(n log n)
+   4 Priority List .............. donate-first order
+   5 Search by ID ............... BST + Binary Search, both agree
+   6 Search by Category ......... Linear Search, O(n)
+   7 View Donors & Receivers
+   8 Add Donation Request ....... FIFO queue, validated
+   9 Process Next Request ....... FIFO, marks Completed
+  10 Undo Last Operation ........ Stack (ADD/EDIT/DELETE/DONATE all restore)
+  11 View Pending Requests ...... with status column
+  12 View Recent Operations ..... Stack, newest first
+  13 Dashboard & Statistics ..... incl. monthly stats + wasted servings
+  14 Donation History ........... completed + rejected logs
+  15 Edit Food Item ............. quantity + expiry, validated
+  16 Delete Food Item ........... list AND BST stay in sync
+  17 Review Next Request ........ Accept / Reject the front request
+  18 Find Shortest Delivery Route  Dijkstra, 6 locations
+  19 View Categories ............ BST, in-order = A-Z
+   0 Save & Exit
+
+INPUT VALIDATION (v2)
+---------------------
+  - Quantity must be a positive number (> 0); zero/negative rejected.
+  - Expiry must be a real calendar date in YYYY-MM-DD form
+    (2026-13-40 and 2026-02-30 are rejected).
+  - Category must be one of Cooked / Bakery / Vegetables / Fruits /
+    Dairy / Grains.
+  - A request is refused if the food ID does not exist, or if the
+    requested quantity is more than the food available.
+
+DONATION REQUEST LIFECYCLE (v2)
+--------------------------------
+  Pending -> Accepted -> Completed (processed FIFO, option 9)
+  Pending -> Rejected (option 17, logged in data/rejected.txt)
+  Rejected requests never count as completed donations. Request
+  statuses are saved in requests.txt on exit, so Accept/Reject
+  decisions survive a restart.
+
+MONTHLY STATISTICS (v2)
+-----------------------
+  The dashboard (option 13) shows December 2026 totals — donations
+  this month, servings saved — and food wasted (servings of expired
+  items). History entries carry a [YYYY-MM-DD] date so monthly
+  grouping is real, not hard-coded.
 
 TRY THIS DEMO (2 minutes)
 -------------------------
@@ -83,7 +137,9 @@ TRY THIS DEMO (2 minutes)
   5. Press 9 twice — the two oldest requests are served FIFO:
      30 bread to Edhi Shelter, 20 biryani to Dar-ul-Sukun.
   6. Press 13 — dashboard now shows 85 servings saved.
-  7. Press 0 — data is saved to the text files.
+  7. Press 17 — review the next request: Accept or Reject it.
+  8. Press 15 / 16 — edit or delete a food item (Undo with 10).
+  9. Press 0 — data is saved to the text files.
 
 SAMPLE DATA (dates are relative to 1 Dec 2026)
 ----------------------------------------------
@@ -105,6 +161,11 @@ FRESHNESS RULES
 VERIFIED BEFORE DELIVERY
 ------------------------
   - Compiled with g++ -std=c++17 -Wall -Wextra: 0 errors, 0 warnings.
-  - Scripted demo run captured in Sample_Output.txt:
-    merge sort order, priority order, BST + binary search agreement,
-    FIFO donation of 30 + 20 servings, dashboard 35 -> 85 saved.
+  - Scripted demo run captured in Sample_Output.txt (v2, 329 lines):
+    dashboard with monthly stats, Add with invalid inputs rejected
+    (bad category, zero/negative quantity, impossible dates), Edit
+    (ID 103), Delete + Undo (ID 107), Review (Accept #1), Process
+    FIFO (30 bread -> Edhi Shelter), Review (Reject #2), final
+    dashboard (pending 1, completed 3, saved 65, rejected 1).
+    Undo of a donation restores the quantity AND removes its
+    history line, so counters stay truthful.

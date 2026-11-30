@@ -1,17 +1,32 @@
+SHAZAIN — Food Wastage Management System
+SAMPLE OUTPUT (v2 — final improvements)
+=========================================
+Project date: 1 December 2026. This transcript shows the verified demo run:
+dashboard with monthly stats, Add with invalid inputs rejected (bad category,
+zero/negative quantity, impossible dates), Edit (ID 103), Delete + Undo (ID 107),
+Review Request (Accept #1), Process Next Request FIFO (30 bread -> Edhi Shelter),
+Review Request (Reject #2), pending queue, final dashboard, Save & Exit.
+All numbers below are real program output.
+
 
 ==============================================
-  FOOD WASTAGE MANAGEMENT SYSTEM
+  SHAZAIN — Food Wastage Management System
   Save Food. Feed People. (DSA Project, C++)
 ==============================================
 
   ============ DASHBOARD ============
+  (Sample / demo data — project date: 1 Dec 2026)
   Total Food Items ...... 8
   Available Donations ... 8
-  Pending Requests ...... 3
+  Pending Requests ...... 3 (0 accepted, 3 awaiting review)
   Completed Donations ... 2
+  Rejected Requests ..... 0
   Total Food Saved ...... 35 servings
   Expiring Soon (<=3d) .. 4
   Expired ............... 1
+  ---- Monthly (December 2026) ----
+  Donations this month .. 2 (35 servings saved)
+  Food wasted (expired) . 20 servings
   ---- Food by Category ----
   Cooked      ## (2)
   Bakery      # (1)
@@ -36,17 +51,32 @@
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
 Enter choice: 
--- Sorted by Expiry (Merge Sort, O(n log n)) --
-  ID 105 | Milk Packets | Dairy | Qty 20 | Exp 2026-11-29 (-2d left, Expired) | Dairy Land | Available
-  ID 108 | Fruit Salad Cups | Fruits | Qty 15 | Exp 2026-12-02 (1d left, Expiring Soon) | Healthy Bites | Available
-  ID 102 | Whole Wheat Bread | Bakery | Qty 60 | Exp 2026-12-02 (1d left, Expiring Soon) | Fresh Bakers | Available
-  ID 101 | Vegetable Biryani | Cooked | Qty 40 | Exp 2026-12-03 (2d left, Expiring Soon) | Al-Noor Restaurant | Available
-  ID 106 | Chicken Karahi | Cooked | Qty 35 | Exp 2026-12-04 (3d left, Expiring Soon) | Desi Dastarkhwan | Available
-  ID 103 | Fresh Tomatoes | Vegetables | Qty 25 | Exp 2026-12-10 (9d left, Fresh) | Green Farm | Available
-  ID 104 | Mango Juice Packs | Fruits | Qty 30 | Exp 2026-12-15 (14d left, Fresh) | City Mart | Available
-  ID 107 | Rice Bags | Grains | Qty 50 | Exp 2026-12-20 (19d left, Fresh) | Grain House | Available
+  ============ DASHBOARD ============
+  (Sample / demo data — project date: 1 Dec 2026)
+  Total Food Items ...... 8
+  Available Donations ... 8
+  Pending Requests ...... 3 (0 accepted, 3 awaiting review)
+  Completed Donations ... 2
+  Rejected Requests ..... 0
+  Total Food Saved ...... 35 servings
+  Expiring Soon (<=3d) .. 4
+  Expired ............... 1
+  ---- Monthly (December 2026) ----
+  Donations this month .. 2 (35 servings saved)
+  Food wasted (expired) . 20 servings
+  ---- Food by Category ----
+  Cooked      ## (2)
+  Bakery      # (1)
+  Vegetables  # (1)
+  Fruits      ## (2)
+  Dairy       # (1)
+  Grains      # (1)
+  ===================================
 
 ---------- MAIN MENU ----------
  1. Add Food Item
@@ -63,17 +93,105 @@ Enter choice:
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+ 0. Save & Exit
+Enter choice:   Food name:   Category (Cooked/Bakery/Vegetables/Fruits/Dairy/Grains):   Unknown category. Use Cooked / Bakery / Vegetables / Fruits / Dairy / Grains.
+  Category (Cooked/Bakery/Vegetables/Fruits/Dairy/Grains):   Quantity (servings):   Quantity must be greater than 0. Try again.
+  Quantity (servings):   Quantity must be greater than 0. Try again.
+  Quantity (servings):   Expiry date (YYYY-MM-DD):   Invalid date. Use a real date in YYYY-MM-DD form.
+  Expiry date (YYYY-MM-DD):   Invalid date. Use a real date in YYYY-MM-DD form.
+  Expiry date (YYYY-MM-DD):   Donor name:   [OK] Food added with ID 109.
+
+---------- MAIN MENU ----------
+ 1. Add Food Item
+ 2. View Inventory (Linked List order)
+ 3. View Inventory Sorted by Expiry (Merge Sort)
+ 4. View Priority List (Donate First)
+ 5. Search Food by ID (BST - O(log n))
+ 6. Search Food by Category (Linear Search)
+ 7. View Donors & Receivers
+ 8. Add Donation Request (Queue)
+ 9. Process Next Request (FIFO)
+10. Undo Last Operation (Stack)
+11. View Pending Requests
+12. View Recent Operations
+13. Dashboard & Statistics
+14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+ 0. Save & Exit
+Enter choice:   Enter Food ID to edit:   Current:   ID 103 | Fresh Tomatoes | Vegetables | Qty 25 | Exp 2026-12-10 (9d left, Fresh) | Green Farm | Available
+  New quantity (servings):   New expiry date (YYYY-MM-DD):   [OK] Food ID 103 updated.
+
+---------- MAIN MENU ----------
+ 1. Add Food Item
+ 2. View Inventory (Linked List order)
+ 3. View Inventory Sorted by Expiry (Merge Sort)
+ 4. View Priority List (Donate First)
+ 5. Search Food by ID (BST - O(log n))
+ 6. Search Food by Category (Linear Search)
+ 7. View Donors & Receivers
+ 8. Add Donation Request (Queue)
+ 9. Process Next Request (FIFO)
+10. Undo Last Operation (Stack)
+11. View Pending Requests
+12. View Recent Operations
+13. Dashboard & Statistics
+14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+ 0. Save & Exit
+Enter choice:   Enter Food ID to delete:   [OK] Food ID 107 deleted.
+
+---------- MAIN MENU ----------
+ 1. Add Food Item
+ 2. View Inventory (Linked List order)
+ 3. View Inventory Sorted by Expiry (Merge Sort)
+ 4. View Priority List (Donate First)
+ 5. Search Food by ID (BST - O(log n))
+ 6. Search Food by Category (Linear Search)
+ 7. View Donors & Receivers
+ 8. Add Donation Request (Queue)
+ 9. Process Next Request (FIFO)
+10. Undo Last Operation (Stack)
+11. View Pending Requests
+12. View Recent Operations
+13. Dashboard & Statistics
+14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+ 0. Save & Exit
+Enter choice:   Undid DELETE: restored ID 107.
+
+---------- MAIN MENU ----------
+ 1. Add Food Item
+ 2. View Inventory (Linked List order)
+ 3. View Inventory Sorted by Expiry (Merge Sort)
+ 4. View Priority List (Donate First)
+ 5. Search Food by ID (BST - O(log n))
+ 6. Search Food by Category (Linear Search)
+ 7. View Donors & Receivers
+ 8. Add Donation Request (Queue)
+ 9. Process Next Request (FIFO)
+10. Undo Last Operation (Stack)
+11. View Pending Requests
+12. View Recent Operations
+13. Dashboard & Statistics
+14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
 Enter choice: 
--- Priority List (soonest expiry first) --
-  1.   ID 105 | Milk Packets | Dairy | Qty 20 | Exp 2026-11-29 (-2d left, Expired) | Dairy Land | Available
-  2.   ID 102 | Whole Wheat Bread | Bakery | Qty 60 | Exp 2026-12-02 (1d left, Expiring Soon) | Fresh Bakers | Available
-  3.   ID 108 | Fruit Salad Cups | Fruits | Qty 15 | Exp 2026-12-02 (1d left, Expiring Soon) | Healthy Bites | Available
-  4.   ID 101 | Vegetable Biryani | Cooked | Qty 40 | Exp 2026-12-03 (2d left, Expiring Soon) | Al-Noor Restaurant | Available
-  5.   ID 106 | Chicken Karahi | Cooked | Qty 35 | Exp 2026-12-04 (3d left, Expiring Soon) | Desi Dastarkhwan | Available
-  6.   ID 103 | Fresh Tomatoes | Vegetables | Qty 25 | Exp 2026-12-10 (9d left, Fresh) | Green Farm | Available
-  7.   ID 104 | Mango Juice Packs | Fruits | Qty 30 | Exp 2026-12-15 (14d left, Fresh) | City Mart | Available
-  8.   ID 107 | Rice Bags | Grains | Qty 50 | Exp 2026-12-20 (19d left, Fresh) | Grain House | Available
+  Next request (front of queue):
+  Request 1 | Edhi Shelter wants 30 x Whole Wheat Bread (Food ID 102) — Status: Pending
+  1. Accept   2. Reject   0. Back
+  Your choice:   [OK] Request 1 Accepted. It stays in the queue until processed.
 
 ---------- MAIN MENU ----------
  1. Add Food Item
@@ -90,46 +208,9 @@ Enter choice:
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
- 0. Save & Exit
-Enter choice:   Enter Food ID:   Found (BST search, O(log n)):
-  ID 102 | Whole Wheat Bread | Bakery | Qty 60 | Exp 2026-12-02 (1d left, Expiring Soon) | Fresh Bakers | Available
-  Binary Search agrees: found at sorted position 1.
-
----------- MAIN MENU ----------
- 1. Add Food Item
- 2. View Inventory (Linked List order)
- 3. View Inventory Sorted by Expiry (Merge Sort)
- 4. View Priority List (Donate First)
- 5. Search Food by ID (BST - O(log n))
- 6. Search Food by Category (Linear Search)
- 7. View Donors & Receivers
- 8. Add Donation Request (Queue)
- 9. Process Next Request (FIFO)
-10. Undo Last Operation (Stack)
-11. View Pending Requests
-12. View Recent Operations
-13. Dashboard & Statistics
-14. Donation History
- 0. Save & Exit
-Enter choice:   Enter category:   Found 2 item(s) in 'Fruits' (Linear Search, O(n)):
-  ID 108 | Fruit Salad Cups | Fruits | Qty 15 | Exp 2026-12-02 (1d left, Expiring Soon) | Healthy Bites | Available
-  ID 104 | Mango Juice Packs | Fruits | Qty 30 | Exp 2026-12-15 (14d left, Fresh) | City Mart | Available
-
----------- MAIN MENU ----------
- 1. Add Food Item
- 2. View Inventory (Linked List order)
- 3. View Inventory Sorted by Expiry (Merge Sort)
- 4. View Priority List (Donate First)
- 5. Search Food by ID (BST - O(log n))
- 6. Search Food by Category (Linear Search)
- 7. View Donors & Receivers
- 8. Add Donation Request (Queue)
- 9. Process Next Request (FIFO)
-10. Undo Last Operation (Stack)
-11. View Pending Requests
-12. View Recent Operations
-13. Dashboard & Statistics
-14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
 Enter choice:   [OK] Donated 30 x Whole Wheat Bread to Edhi Shelter.
 
@@ -148,8 +229,15 @@ Enter choice:   [OK] Donated 30 x Whole Wheat Bread to Edhi Shelter.
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
-Enter choice:   [OK] Donated 20 x Vegetable Biryani to Dar-ul-Sukun.
+Enter choice: 
+  Next request (front of queue):
+  Request 2 | Dar-ul-Sukun wants 20 x Vegetable Biryani (Food ID 101) — Status: Pending
+  1. Accept   2. Reject   0. Back
+  Your choice:   [OK] Request 2 Rejected and logged.
 
 ---------- MAIN MENU ----------
  1. Add Food Item
@@ -166,18 +254,51 @@ Enter choice:   [OK] Donated 20 x Vegetable Biryani to Dar-ul-Sukun.
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+ 0. Save & Exit
+Enter choice: 
+-- Pending Requests (Queue, FIFO) --
+  ReqID  Receiver                 FoodID  Qty  Status
+  ------------------------------------------------------
+  3     Akhuwat Kitchen          106      15   Pending
+
+---------- MAIN MENU ----------
+ 1. Add Food Item
+ 2. View Inventory (Linked List order)
+ 3. View Inventory Sorted by Expiry (Merge Sort)
+ 4. View Priority List (Donate First)
+ 5. Search Food by ID (BST - O(log n))
+ 6. Search Food by Category (Linear Search)
+ 7. View Donors & Receivers
+ 8. Add Donation Request (Queue)
+ 9. Process Next Request (FIFO)
+10. Undo Last Operation (Stack)
+11. View Pending Requests
+12. View Recent Operations
+13. Dashboard & Statistics
+14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
 Enter choice: 
   ============ DASHBOARD ============
-  Total Food Items ...... 8
-  Available Donations ... 8
-  Pending Requests ...... 1
-  Completed Donations ... 4
-  Total Food Saved ...... 85 servings
+  (Sample / demo data — project date: 1 Dec 2026)
+  Total Food Items ...... 9
+  Available Donations ... 9
+  Pending Requests ...... 1 (0 accepted, 1 awaiting review)
+  Completed Donations ... 3
+  Rejected Requests ..... 1
+  Total Food Saved ...... 65 servings
   Expiring Soon (<=3d) .. 4
   Expired ............... 1
+  ---- Monthly (December 2026) ----
+  Donations this month .. 3 (65 servings saved)
+  Food wasted (expired) . 20 servings
   ---- Food by Category ----
-  Cooked      ## (2)
+  Cooked      ### (3)
   Bakery      # (1)
   Vegetables  # (1)
   Fruits      ## (2)
@@ -200,13 +321,34 @@ Enter choice:
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
  0. Save & Exit
 Enter choice: 
--- Donation History --
-  Request 0: 25 x Vegetable Biryani -> Edhi Shelter (COMPLETED)
-  Request 0: 10 x Fresh Tomatoes -> Dar-ul-Sukun (COMPLETED)
-  Request 1: 30 x Whole Wheat Bread -> Edhi Shelter (COMPLETED)
-  Request 2: 20 x Vegetable Biryani -> Dar-ul-Sukun (COMPLETED)
+  Data saved. Thank you — every meal saved counts!
+
+================================================================
+ADD-ON DEMO (v3) — Dijkstra shortest route + Category BST
+================================================================
+Two features added on top of v2, Shazain otherwise unchanged:
+option 18 finds the shortest delivery route on a 6-place road
+network (Dijkstra, O(N^2)); option 19 lists food categories
+alphabetically from a BST keyed by category name, with item counts.
+
+Enter choice: 
+===== AVAILABLE LOCATIONS =====
+  1. University Canteen
+  2. Bakery
+  3. Restaurant
+  4. Community Center
+  5. Food Bank
+  6. Shelter
+
+  Enter starting location number:   Enter destination location number: 
+===== SHORTEST DELIVERY ROUTE =====
+  University Canteen -> Restaurant -> Bakery -> Community Center -> Food Bank -> Shelter
+  Total Distance: 13 km
 
 ---------- MAIN MENU ----------
  1. Add Food Item
@@ -223,12 +365,20 @@ Enter choice:
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+18. Find Shortest Delivery Route (Dijkstra)
+19. View Categories (BST, A-Z)
  0. Save & Exit
 Enter choice: 
--- Pending Requests (Queue, FIFO) --
-  ReqID  Receiver                 FoodID  Qty
-  --------------------------------------------
-  3     Akhuwat Kitchen          106      15
+-- Food Categories (BST, in-order = A-Z) --
+  Bakery — 1 item
+  Cooked — 2 items
+  Dairy — 1 item
+  Fruits — 2 items
+  Grains — 1 item
+  Vegetables — 1 item
 
 ---------- MAIN MENU ----------
  1. Add Food Item
@@ -245,27 +395,11 @@ Enter choice:
 12. View Recent Operations
 13. Dashboard & Statistics
 14. Donation History
- 0. Save & Exit
-Enter choice: 
--- Recent Operations (Stack, newest first) --
-  1. [DONATE] Donated 20 x Vegetable Biryani to Dar-ul-Sukun
-  2. [DONATE] Donated 30 x Whole Wheat Bread to Edhi Shelter
-
----------- MAIN MENU ----------
- 1. Add Food Item
- 2. View Inventory (Linked List order)
- 3. View Inventory Sorted by Expiry (Merge Sort)
- 4. View Priority List (Donate First)
- 5. Search Food by ID (BST - O(log n))
- 6. Search Food by Category (Linear Search)
- 7. View Donors & Receivers
- 8. Add Donation Request (Queue)
- 9. Process Next Request (FIFO)
-10. Undo Last Operation (Stack)
-11. View Pending Requests
-12. View Recent Operations
-13. Dashboard & Statistics
-14. Donation History
+15. Edit Food Item
+16. Delete Food Item
+17. Review Next Request (Accept / Reject)
+18. Find Shortest Delivery Route (Dijkstra)
+19. View Categories (BST, A-Z)
  0. Save & Exit
 Enter choice: 
   Data saved. Thank you — every meal saved counts!
